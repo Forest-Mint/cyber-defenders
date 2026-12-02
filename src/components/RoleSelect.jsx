@@ -16,7 +16,7 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
       stats: { TIME: 33, MONEY: 33, DATA: 100 }, // Бонус +2 Данных
       abilityName: 'Скан сети',
       abilityDesc: 'Подсматривает следующую карту Угрозы до начала раунда',
-      img: '/assets/programmer.png'
+      img: './assets/programmer.png'
     },
     {
       id: 'businessman',
@@ -27,7 +27,7 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
       stats: { TIME: 33, MONEY: 100, DATA: 33 }, // Бонус +2 Денег
       abilityName: 'Инвестиция',
       abilityDesc: 'Скидывает 1 ресурс "Деньги", чтобы взять 2 новые карты Защиты',
-      img: '/assets/businessman.png'
+      img: './assets/businessman.png'
     },
     {
       id: 'parent',
@@ -38,7 +38,7 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
       stats: { TIME: 66, MONEY: 66, DATA: 33 }, // Бонус +1 Деньги, +1 Время
       abilityName: 'Родительский контроль',
       abilityDesc: 'В коопе может один раз отбить Угрозу, направленную на другого',
-      img: '/assets/parent.png'
+      img: './assets/parent.png'
     },
     {
       id: 'teacher',
@@ -49,7 +49,7 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
       stats: { TIME: 33, MONEY: 66, DATA: 66 }, // Бонус +1 Деньги, +1 Данные
       abilityName: 'Эксперт',
       abilityDesc: 'При решении задачи «Вопросы и задания» получает х2 очки',
-      img: '/assets/teacher.png'
+      img: './assets/teacher.png'
     },
     {
       id: 'schoolboy',
@@ -60,7 +60,7 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
       stats: { TIME: 100, MONEY: 33, DATA: 33 }, // Бонус +2 Времени
       abilityName: 'Продление дедлайна',
       abilityDesc: 'В соревновательных режимах получает доп. 10 секунд на раздумья',
-      img: '/assets/schoolboy.png'
+      img: './assets/schoolboy.png'
     }
   ];
 

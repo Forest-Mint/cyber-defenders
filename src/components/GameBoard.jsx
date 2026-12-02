@@ -71,8 +71,12 @@ export default function GameBoard({ playerRole }) {
         {/* Левая часть: Аватар и Здоровье */}
         <div className="hud-top-left">
           <div className="player-avatar-box">
-            <span className="avatar-icon">👤</span>
-            <span className="avatar-role-text">{playerRole || 'ИГРОК'}</span>
+            <img
+              src={`./assets/${playerRole.toLowerCase()}.png`}
+              alt={playerRole}
+              className="avatar-img"
+            />
+            <span className="avatar-role-text">{playerRole}</span>
           </div>
           
           <div className="health-section" style={{ '--health-percent': `${healthPercent}%` }}>
@@ -178,20 +182,23 @@ export default function GameBoard({ playerRole }) {
             
             {/* СТАДИЯ 3: Динамическая Карта Угрозы */}
             {threatStatus === 'revealed' && (
-              <div 
-                className="threat-card"
-                // СЮДА ПОДСТАВЛЯЕТСЯ КАРТИНКА! (Пока файла нет, будет просто темный фон)
-                style={{ backgroundImage: `url('./assets/${currentThreat.bgImg}')` }}
-              >
-                <div className="threat-overlay">
-                  <div className="threat-header">SYS.THREAT //</div>
-                  <div className="threat-title">{currentThreat.title}</div>
-                  <div className="threat-desc">{currentThreat.desc}</div>
-                  <div className="threat-footer">СИЛА: <span className="threat-power">{currentThreat.power}</span></div>
+              <div className="threat-card">
+              <div className="threat-overlay">
+                <div className="threat-header">SYS.THREAT //</div>
+                <div className="threat-title">{currentThreat.title}</div>
+                {/* Иллюстрация угрозы по центру */}
+                <div
+                  className="threat-card-image"
+                  style={{ backgroundImage: `url('./assets/${currentThreat.bgImg}')` }}
+                ></div>
+
+                <div className="threat-desc">{currentThreat.desc}</div>
+                <div className="threat-footer">
+                  СИЛА: <span className="threat-power">{currentThreat.power}</span>
                 </div>
               </div>
-            )}
-
+            </div>
+          )}
           </div>
         </div>
 

@@ -35,23 +35,35 @@
 }
 
 .player-avatar-box {
+  position: relative;
   width: 80px;
   height: 80px;
   background: rgba(10, 10, 15, 0.9);
   border: 1px solid #00e5ff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
   box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
-.avatar-icon { font-size: 2rem; }
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+
 .avatar-role-text {
-  font-size: 0.7rem;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 2px 0;
+  background: rgba(5, 5, 10, 0.8);
+  border-top: 1px solid rgba(0, 229, 255, 0.4);
+  font-size: 0.6rem;
   color: #00e5ff;
-  margin-top: 5px;
+  text-align: center;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -477,12 +489,11 @@
 /* СТАДИЯ 3: Динамическая Карта Угрозы */
 .threat-card {
   width: 100%;
-  height: 100%;
-  background-color: #0a0a0f; /* Запасной цвет, если картинки еще нет */
+  height: auto;
+  min-height: 400px;
+  background-color: #0a0a0f;
   border: 1px solid rgba(255, 0, 60, 0.5);
   border-radius: 4px;
-  background-size: cover;
-  background-position: center;
   box-shadow: 0 0 20px rgba(255, 0, 60, 0.2);
   animation: flipIn 0.5s ease-out forwards;
   position: relative;
@@ -491,26 +502,80 @@
 
 /* Тонкие рамки-уголки (минимализм) */
 .threat-card::before, .threat-card::after {
-  content: ''; position: absolute; width: 15px; height: 15px; border: 1px solid #ff003c; 
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #ff003c;
+  pointer-events: none;
+  z-index: 2;
 }
 .threat-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
 .threat-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
 
-/* Полупрозрачный оверлей поверх ВАШЕЙ картинки */
+/* Внутренний слой карточки (растёт вместе с текстом) */
 .threat-overlay {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(180deg, rgba(5,5,10,0.9) 0%, rgba(5,5,10,0.4) 40%, rgba(20,0,5,0.9) 100%);
-  padding: 25px;
+  position: relative;
   display: flex;
   flex-direction: column;
+  height: auto;
+  min-height: 400px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(5,5,10,0.9) 0%, rgba(5,5,10,0.4) 40%, rgba(20,0,5,0.9) 100%);
+  padding: 20px;
 }
 
-.threat-header { color: #ff003c; font-family: 'Courier New', monospace; font-size: 0.7rem; letter-spacing: 3px; margin-bottom: auto; }
-.threat-title { font-size: 1.6rem; font-weight: bold; color: #fff; margin-bottom: 10px; letter-spacing: 2px;}
-.threat-desc { color: #ccc; font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; font-family: 'Courier New', monospace;}
-.threat-footer { text-align: right; color: #777; font-size: 0.9rem; letter-spacing: 2px;}
-.threat-power { color: #ff003c; font-weight: bold; font-size: 1.2rem; }
+.threat-header {
+  color: #ff003c;
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+}
+
+.threat-title {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+
+.threat-card-image {
+  width: 100%;
+  height: 145px;
+  margin: 6px 0 10px 0;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(227, 66, 52, 0.4);
+  background-size: cover;
+  background-position: center 35%;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.85);
+  flex-shrink: 0;
+}
+
+.threat-desc {
+  color: #ccc;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin-bottom: 14px;
+  font-family: 'Courier New', monospace;
+}
+
+.threat-footer {
+  margin-top: auto;
+  padding-top: 6px;
+  text-align: right;
+  color: #777;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+}
+
+.threat-power {
+  color: #ff003c;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
 
 @keyframes flipIn {
   0% { transform: rotateY(90deg) scale(0.95); opacity: 0; }
