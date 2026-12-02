@@ -1,0 +1,203 @@
+/* ================= ОБЩАЯ СЕТКА ЛОББИ ================= */
+.lobby-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 40px;
+    background-color: #020204;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    box-sizing: border-box;
+    /* Те самые красивые клеточки на фоне! */
+    background-image: 
+      linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+  
+  .lobby-header-nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+  
+  .lobby-content {
+    display: flex;
+    flex: 1;
+    gap: 40px;
+  }
+  
+  /* ================= ЛЕВАЯ ПАНЕЛЬ: ТЕРМИНАЛ ================= */
+  .terminal-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgba(5, 5, 10, 0.8);
+    border: 1px solid #225566;
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+    position: relative;
+  }
+  
+  .terminal-header {
+    background: #00e5ff;
+    color: #000;
+    padding: 5px 15px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 0.9rem;
+  }
+  
+  .terminal-window {
+    padding: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: #00e5ff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    text-shadow: 0 0 5px rgba(0, 229, 255, 0.5);
+  }
+  
+  .terminal-timestamp {
+    color: #555;
+  }
+  
+  .terminal-cursor {
+    animation: cursorBlink 0.8s infinite;
+  }
+  
+  /* ================= ПРАВАЯ ПАНЕЛЬ: СЛОТЫ ИГРОКОВ ================= */
+  .players-grid {
+    flex: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .player-slot {
+    background: rgba(10, 10, 15, 0.9);
+    border: 1px solid #333;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: all 0.3s ease;
+  }
+  
+  .player-slot::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: #333;
+    transition: all 0.3s ease;
+  }
+  
+  /* Динамические статусы слотов с сохранением вашей старой эстетики */
+  .player-slot.is-ready {
+    border-color: var(--slot-color, #00ff88);
+    /* color-mix создает ту самую легкую заливку 5% от основного цвета */
+    background: color-mix(in srgb, var(--slot-color, #00ff88) 5%, transparent);
+  }
+  .player-slot.is-ready::before {
+    background: var(--slot-color, #00ff88);
+    box-shadow: 0 0 10px var(--slot-color, #00ff88);
+  }
+  
+  .player-slot.is-me {
+    border-color: var(--slot-color, #00e5ff);
+    background: color-mix(in srgb, var(--slot-color, #00e5ff) 5%, transparent);
+  }
+  .player-slot.is-me::before {
+    background: var(--slot-color, #00e5ff);
+    box-shadow: 0 0 10px var(--slot-color, #00e5ff);
+  }
+  
+  .player-slot.is-empty {
+    border-style: dashed;
+    opacity: 0.5;
+  }
+  .player-slot.is-empty::before {
+    background: transparent;
+  }
+  
+  .slot-id {
+    font-size: 0.7rem;
+    color: #555;
+    letter-spacing: 2px;
+    position: absolute;
+    top: 5px; right: 10px;
+  }
+  
+  .player-name {
+    margin: 0 0 5px 0;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .is-empty .player-name {
+    color: #555;
+  }
+  
+  .player-role {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #aaa;
+  }
+  
+  .slot-status {
+    font-weight: bold;
+    letter-spacing: 2px;
+  }
+  /* Статус окрашивается в цвет роли */
+  .is-ready .slot-status { color: var(--slot-color, #00ff88); }
+  .is-empty .slot-status { color: #555; }
+  
+  /* ================= ПАНЕЛЬ ДЕЙСТВИЙ (ФУТЕР) ================= */
+  .lobby-action-panel {
+    margin-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px dashed #333;
+    padding-top: 20px;
+  }
+  
+  .sync-status {
+    color: #00e5ff;
+    letter-spacing: 3px;
+    font-weight: bold;
+  }
+  
+  .cyber-start-btn {
+    background: rgba(5, 5, 10, 0.9);
+    color: #555;
+    border: 1px dashed #333;
+    padding: 15px 40px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: bold;
+    letter-spacing: 3px;
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+    transition: all 0.3s ease;
+  }
+  
+  /* Пульсация кнопки, когда запустился таймер */
+  .cyber-start-btn.active {
+    background: #00e5ff;
+    color: #050508;
+    border: 1px solid #fff;
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.8);
+    animation: pulseStart 0.5s alternate infinite;
+  }
+  
+  @keyframes pulseStart {
+    0% { transform: scale(1); box-shadow: 0 0 20px rgba(0, 229, 255, 0.8); }
+    100% { transform: scale(1.02); box-shadow: 0 0 35px #00e5ff, 0 0 10px #fff; }
+  }
+  
+  .blink { animation: cursorBlink 0.8s infinite; }

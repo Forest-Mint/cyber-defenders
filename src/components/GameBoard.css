@@ -1,0 +1,701 @@
+/* ================= ЖЕСТКИЙ КАРКАС ЭКРАНА ================= */
+.game-board-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /* Строго высота экрана */
+    width: 100vw;
+    background-color: #050508;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    overflow: hidden; /* Никаких скроллов */
+    background-image: 
+      linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  
+  /* ================= 1. ВЕРХНИЙ БЛОК (HUD) ================= */
+.hud-header {
+  flex-shrink: 0;
+  /* ИСПОЛЬЗУЕМ GRID: 3 колонки (левая, центр, правая) */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 20px 40px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+  gap: 20px;
+}
+
+/* --- Левая часть (Аватар + Здоровье) --- */
+.hud-top-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 25px;
+}
+
+.player-avatar-box {
+  width: 80px;
+  height: 80px;
+  background: rgba(10, 10, 15, 0.9);
+  border: 1px solid #00e5ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.avatar-icon { font-size: 2rem; }
+.avatar-role-text {
+  font-size: 0.7rem;
+  color: #00e5ff;
+  margin-top: 5px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ================= ЗДОРОВЬЕ СИСТЕМЫ (КИБЕР-ГРАДИЕНТ) ================= */
+.health-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  --dynamic-hp-color: color-mix(in srgb, #00e5ff var(--health-percent), #b500ff);
+  cursor: pointer;
+}
+
+.health-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.health-label {
+  font-size: 0.9rem;
+  letter-spacing: 3px;
+  font-weight: bold;
+  color: var(--dynamic-hp-color);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--dynamic-hp-color) 60%, transparent);
+  transition: all 0.5s ease;
+}
+
+.health-status {
+  font-size: 0.7rem;
+  font-family: 'Courier New', monospace;
+  color: var(--dynamic-hp-color);
+  letter-spacing: 1px;
+  background: color-mix(in srgb, var(--dynamic-hp-color) 15%, transparent);
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--dynamic-hp-color) 30%, transparent);
+  transition: all 0.5s ease;
+}
+
+.cyber-health-panel {
+  display: flex;
+  align-items: stretch;
+  height: 42px;
+  background: rgba(5, 5, 10, 0.8);
+  border: 1px solid var(--dynamic-hp-color);
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.8), 0 0 15px color-mix(in srgb, var(--dynamic-hp-color) 30%, transparent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  transition: all 0.5s ease;
+}
+
+.health-heart-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  background: color-mix(in srgb, var(--dynamic-hp-color) 15%, transparent);
+  color: var(--dynamic-hp-color);
+  font-size: 1.6rem;
+  border-right: 1px solid color-mix(in srgb, var(--dynamic-hp-color) 50%, transparent);
+  text-shadow: 0 0 10px var(--dynamic-hp-color);
+  transition: all 0.5s ease;
+  position: relative;
+}
+
+.health-heart-box::before {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 8px; height: 8px;
+  border-top: 1px solid var(--dynamic-hp-color);
+  border-left: 1px solid var(--dynamic-hp-color);
+  opacity: 0.7;
+}
+
+.health-blocks-track {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 15px 0 10px;
+}
+
+.tech-health-block {
+  width: 15px;
+  height: 22px;
+  transform: skewX(-20deg);
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 2px solid #222;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.tech-health-block.filled {
+  background: var(--dynamic-hp-color);
+  border-bottom: 2px solid #fff;
+  box-shadow: 0 0 10px var(--dynamic-hp-color);
+}
+
+.tech-health-block.filled::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  animation: blockShine 2.5s infinite;
+}
+
+@keyframes blockShine {
+  0% { left: -100%; }
+  20% { left: 200%; }
+  100% { left: 200%; }
+}
+
+/* ================= ЦЕНТРАЛЬНЫЙ БЛОК (РАУНДЫ - МИНИМАЛИЗМ) ================= */
+.hud-top-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Прозрачный контейнер с тонкими светящимися границами сверху и снизу */
+.cyber-round-minimal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 25px;
+  position: relative;
+  min-width: 160px;
+}
+
+/* Линии сканера сверху и снизу */
+.cyber-round-minimal::before,
+.cyber-round-minimal::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b500ff, transparent);
+  box-shadow: 0 0 10px rgba(181, 0, 255, 0.5);
+}
+.cyber-round-minimal::before { top: 0; }
+.cyber-round-minimal::after { bottom: 0; }
+
+/* Технические подписи сверху */
+.minimal-header {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  font-family: 'Courier New', monospace;
+  margin-top: 12px;
+  margin-bottom: 2px;
+}
+
+.minimal-label {
+  color: #00e5ff;
+  opacity: 0.6;
+}
+
+.minimal-status {
+  color: #b500ff;
+  animation: pulseStatus 2s infinite alternate;
+}
+
+@keyframes pulseStatus {
+  0% { opacity: 0.4; text-shadow: none; }
+  100% { opacity: 1; text-shadow: 0 0 8px #b500ff; }
+}
+
+/* Основные цифры */
+.minimal-values {
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.min-current {
+  font-size: 2.8rem;
+  color: #fff;
+  text-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+}
+
+.min-divider {
+  font-size: 1.2rem;
+  color: #444;
+  letter-spacing: -2px; /* Сдвигаем слеши ближе друг к другу */
+}
+
+.min-total {
+  font-size: 1.4rem;
+  color: #b500ff;
+  opacity: 0.8;
+}
+
+/* Тонкая шкала прогресса внизу */
+.minimal-progress-track {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  margin-bottom: 12px;
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Узкие горизонтальные черточки вместо блоков */
+.min-round-dot {
+  flex: 1; /* Растягиваются равномерно */
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: all 0.4s ease;
+}
+
+.min-round-dot.active {
+  background: #00e5ff; /* Меняем цвет активной фазы на бирюзовый для контраста */
+  box-shadow: 0 0 8px #00e5ff, 0 0 15px rgba(0, 229, 255, 0.5);
+}
+
+/* --- Правая часть (Кибер-таймер) --- */
+.hud-top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center; /* Центрируем по вертикали */
+  gap: 15px;
+}
+
+.cyber-timer-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 320px;
+}
+
+.timer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: #00e5ff;
+}
+
+.timer-label {
+  font-size: 0.8rem;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2px;
+  opacity: 0.8;
+}
+
+.timer-value {
+  font-size: 2rem;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  line-height: 1;
+  text-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+}
+
+.cyber-timer-track {
+  width: 100%;
+  height: 18px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid #333;
+  position: relative;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+
+.cyber-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #005566, #00e5ff);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.3), 0 0 15px rgba(0, 229, 255, 0.5);
+  transition: width 1s linear;
+}
+
+.cyber-timer-grid {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: linear-gradient(90deg, transparent 90%, rgba(0, 0, 0, 0.7) 90%);
+  background-size: 20px 100%;
+  pointer-events: none;
+}
+  
+  /* ================= 2. ЦЕНТРАЛЬНАЯ ЧАСТЬ (ПОЛЕ БОЯ) ================= */
+.battlefield {
+  flex: 1;
+  min-height: 0;
+  /* ИСПОЛЬЗУЕМ GRID ДЛЯ ИДЕАЛЬНОГО ЦЕНТРИРОВАНИЯ */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 60px;
+  position: relative;
+  background: radial-gradient(circle at center, rgba(0, 229, 255, 0.03) 0%, transparent 60%);
+}
+
+/* --- Сброс (Слева) --- */
+.discard-pile {
+  justify-self: start; /* Прижимаем к левому краю */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.discard-bg {
+  width: 120px;
+  height: 180px;
+  background: rgba(10, 10, 15, 0.5);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+  /* Рубашка сброса: */
+  /* background-image: url('/assets/ваша_рубашка.png'); */
+  background-size: cover;
+  background-position: center;
+}
+
+.discard-label { color: #555; font-family: 'Courier New', monospace; letter-spacing: 2px; font-size: 0.8rem; }
+
+/* --- Игровая зона (Строго по центру) --- */
+.center-cards-area {
+  justify-self: center; /* Прижимаем строго по центру */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.threat-container {
+  width: 260px;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
+
+/* СТАДИЯ 1: Сканирование */
+.scan-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #00e5ff;
+  width: 100%; /* Убеждаемся, что блок занимает всю ширину контейнера */
+}
+
+.scanner-line {
+  width: 220px;
+  height: 2px;
+  background: #00e5ff;
+  box-shadow: 0 0 10px #00e5ff, 0 0 20px #00e5ff;
+  margin-bottom: 20px;
+  animation: scanMove 1.5s infinite alternate ease-in-out;
+}
+
+.scan-text {
+  font-family: 'Courier New', monospace;
+  font-size: 1.1rem;
+  letter-spacing: 4px;
+  /* ИСПРАВЛЕНИЕ ЦЕНТРОВКИ: компенсируем letter-spacing отрицательным отступом */
+  margin-right: -32px; 
+  opacity: 0.8;
+}
+
+@keyframes scanMove {
+  0% { transform: translateY(-30px); opacity: 0.1; }
+  100% { transform: translateY(30px); opacity: 1; }
+}
+
+/* СТАДИЯ 2: Острый неоновый треугольник */
+.warning-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.cyber-triangle-wrapper {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin-bottom: 20px;
+}
+
+.cyber-triangle-neon {
+  width: 100%;
+  height: 100%;
+  /* Многослойное свечение для эффекта реального неона */
+  filter: drop-shadow(0 0 4px #E34234) 
+          drop-shadow(0 0 12px #E34234) 
+          drop-shadow(0 0 25px rgba(156, 69, 59, 1));
+}
+
+.warning-text-neon {
+  font-size: 1.4rem;
+  font-family: 'Courier New', monospace;
+  color: #E34234;
+  letter-spacing: 10px;
+  margin: 0 -10px 0 0; /* Компенсация центровки */
+  text-shadow: 0 0 8px #E34234, 0 0 20px rgba(227, 66, 52, 1);
+}
+
+/* Пульсация неоновой вывески */
+.pulse-neon { 
+  animation: pulseNeonAnim 1.2s infinite alternate ease-in-out; 
+}
+
+@keyframes pulseNeonAnim {
+  0% { 
+    transform: scale(1); 
+    opacity: 0.85; 
+    filter: brightness(1); 
+  }
+  100% { 
+    transform: scale(1.02); 
+    opacity: 1; 
+    filter: brightness(1.3) drop-shadow(0 0 10px #E34234); 
+  }
+}
+
+/* СТАДИЯ 3: Динамическая Карта Угрозы */
+.threat-card {
+  width: 100%;
+  height: 100%;
+  background-color: #0a0a0f; /* Запасной цвет, если картинки еще нет */
+  border: 1px solid rgba(255, 0, 60, 0.5);
+  border-radius: 4px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 20px rgba(255, 0, 60, 0.2);
+  animation: flipIn 0.5s ease-out forwards;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Тонкие рамки-уголки (минимализм) */
+.threat-card::before, .threat-card::after {
+  content: ''; position: absolute; width: 15px; height: 15px; border: 1px solid #ff003c; 
+}
+.threat-card::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+.threat-card::after { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+/* Полупрозрачный оверлей поверх ВАШЕЙ картинки */
+.threat-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(180deg, rgba(5,5,10,0.9) 0%, rgba(5,5,10,0.4) 40%, rgba(20,0,5,0.9) 100%);
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.threat-header { color: #ff003c; font-family: 'Courier New', monospace; font-size: 0.7rem; letter-spacing: 3px; margin-bottom: auto; }
+.threat-title { font-size: 1.6rem; font-weight: bold; color: #fff; margin-bottom: 10px; letter-spacing: 2px;}
+.threat-desc { color: #ccc; font-size: 0.9rem; line-height: 1.5; margin-bottom: 20px; font-family: 'Courier New', monospace;}
+.threat-footer { text-align: right; color: #777; font-size: 0.9rem; letter-spacing: 2px;}
+.threat-power { color: #ff003c; font-weight: bold; font-size: 1.2rem; }
+
+@keyframes flipIn {
+  0% { transform: rotateY(90deg) scale(0.95); opacity: 0; }
+  100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+}
+
+/* --- Спасательный круг (Справа) --- */
+.lifebuoy-container {
+  justify-self: end; /* Прижимаем к правому краю */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+/* ... (остальные стили кнопки lifebuoy остаются без изменений) */
+.cyber-lifebuoy-btn {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(0, 229, 255, 0.05);
+  border: 1px dashed #00e5ff;
+  color: #00e5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.cyber-lifebuoy-btn:hover { background: rgba(0, 229, 255, 0.2); box-shadow: 0 0 15px rgba(0, 229, 255, 0.4); transform: scale(1.05); }
+.lifebuoy-symbol { font-size: 2rem; font-weight: bold; }
+.lifebuoy-label { color: #00e5ff; font-family: 'Courier New', monospace; font-size: 0.8rem; letter-spacing: 3px; }
+  
+  /* ================= 3. НИЖНИЙ БЛОК (РУКА ИГРОКА) ================= */
+.hud-footer {
+  flex-shrink: 0;
+  height: 260px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 80px 20px 80px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.95) 0%, transparent 100%);
+  position: relative;
+  z-index: 10;
+}
+
+/* --- Левая часть: Кнопки действий --- */
+.action-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cyber-action-btn {
+  background: rgba(5, 5, 10, 0.8);
+  border: 1px solid #333;
+  color: #aaa;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  padding: 10px 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  position: relative;
+}
+
+.cyber-action-btn:hover {
+  border-color: #00e5ff;
+  color: #fff;
+  background: rgba(0, 229, 255, 0.1);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+}
+
+/* Кнопка уникального навыка (Акцентная) */
+.cyber-skill-btn {
+  margin-top: 5px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid #00e5ff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+}
+
+.cyber-skill-btn:hover {
+  background: #00e5ff;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+}
+
+.cyber-skill-btn:hover .skill-icon path { fill: #000; }
+.cyber-skill-btn:hover .skill-label { color: #000; font-weight: bold; }
+
+.skill-icon { width: 24px; height: 24px; }
+.skill-label { color: #00e5ff; font-family: 'Courier New', monospace; letter-spacing: 3px; font-size: 1rem; }
+
+/* --- Правая часть: Веер Карт --- */
+.player-hand-container {
+  position: relative;
+  width: 450px;
+  height: 250px;
+  perspective: 1000px;
+  transform: translateX(70px);
+}
+
+.defense-card {
+  position: absolute;
+  bottom: -40px; /* Слегка прячем карты за нижний край экрана */
+  width: 160px;
+  height: 240px;
+  background: #0a0a0f;
+  border: 1px solid #555;
+  border-radius: 6px;
+  transform-origin: bottom center;
+  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: -5px 5px 20px rgba(0,0,0,0.8);
+  cursor: pointer;
+  z-index: 1;
+}
+
+/* Формируем изящный веер (каждая карта под своим углом) */
+.card-pos-1 { left: 0px; transform: rotate(-12deg) translateY(20px); z-index: 1; }
+.card-pos-2 { left: 80px; transform: rotate(-4deg) translateY(5px); z-index: 2; }
+.card-pos-3 { left: 160px; transform: rotate(4deg) translateY(5px); z-index: 3; }
+.card-pos-4 { left: 240px; transform: rotate(12deg) translateY(20px); z-index: 4; }
+
+/* Эффект вытаскивания карты при наведении */
+.defense-card:hover {
+  transform: rotate(0deg) translateY(-60px) scale(1.15);
+  z-index: 10; 
+  border-color: #00e5ff;
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.4);
+}
+
+/* Внутреннее оформление карты Защиты */
+.def-card-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05) 0%, transparent 100%);
+}
+
+.def-card-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #333;
+  padding-bottom: 5px;
+  margin-bottom: 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.65rem;
+  color: #00e5ff;
+  opacity: 0.8;
+}
+
+.def-card-title {
+  font-size: 1rem;
+  margin: 0 0 10px 0;
+  color: #fff;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.def-card-image-placeholder {
+  flex: 1;
+  /* Запрещаем картинке вываливаться за пределы карточки */
+  max-height: 100px; 
+  /* Поднимаем картинку чуть выше к заголовку */
+  margin-top: -10px; 
+  /* Уменьшаем отступ до описания, чтобы текст тоже поднялся */
+  margin-bottom: 8px; 
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed #333;
+  background-size: cover;
+  background-position: center;
+}
+
+.def-card-desc {
+  font-size: 0.75rem;
+  color: #aaa;
+  line-height: 1.3;
+  text-align: center;
+  margin-top: -5px;
+}

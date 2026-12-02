@@ -1,0 +1,11 @@
+/* Подключаем кастомные шрифты */
+@font-face {
+    font-family: 'Archangelsk';
+    /* Если ваши файлы заканчиваются на .otf, поменяйте .ttf на .otf в строках ниже */
+    src: url('./assets/ofont.ru_Archangelsk.ttf') format('truetype'); 
+  }
+  
+  @font-face {
+    font-family: 'RebelTypeDog';
+    src: url('./assets/ofont.ru_Rebel Type Dog.ttf') format('truetype');
+  }

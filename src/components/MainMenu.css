@@ -1,0 +1,732 @@
+.main-menu-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #050508;
+  color: #ffffff;
+  font-family: 'Courier New', Courier, monospace;
+  position: relative;
+  background-image: radial-gradient(circle at 50% 50%, #151520 0%, #050508 100%);
+}
+
+.top-nav {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  display: flex;
+  gap: 20px;
+  z-index: 10;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: #00e5ff;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.icon-btn:hover {
+  color: #b500ff;
+  filter: drop-shadow(0 0 10px #b500ff);
+}
+
+/* ================= БОКОВЫЕ КИБЕР-ДЕКОРАЦИИ ================= */
+.cyber-side-decor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  opacity: 0.4; /* Сделали ярче (было 0.3) */
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.3)); /* Общее легкое свечение */
+}
+
+.left-decor {
+  left: 20px;
+}
+
+.right-decor {
+  right: 20px;
+}
+
+/* Гладкая светящаяся линия */
+.decor-line {
+  width: 2px;
+  height: 25vh;
+  background: linear-gradient(to bottom, transparent, #00e5ff, transparent);
+  box-shadow: 0 0 10px #00e5ff; /* Добавили яркий неон */
+}
+
+/* Вертикальный системный текст */
+.decor-text {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: 'Courier New', monospace;
+  color: #b500ff; /* Ваш фиолетовый */
+  font-size: 0.75rem;
+  letter-spacing: 5px;
+  transform: rotate(180deg);
+  text-shadow: 0 0 8px rgba(181, 0, 255, 0.8); /* Свечение текста */
+}
+
+/* Пунктирная желтая шкала (левая сторона) */
+.decor-bar {
+  width: 4px;
+  height: 120px;
+  background: repeating-linear-gradient(0deg, #ffcc00, #ffcc00 4px, transparent 4px, transparent 8px);
+  box-shadow: 0 0 8px rgba(255, 204, 0, 0.6); /* Золотистое свечение */
+}
+
+/* Широкая бирюзовая пунктирная линия (правая сторона) */
+.decor-bar-dashed {
+  width: 2px;
+  height: 170px;
+  background: repeating-linear-gradient(0deg, #00e5ff, #00e5ff 15px, transparent 15px, transparent 25px);
+  filter: drop-shadow(0 0 6px #00e5ff); /* Бирюзовое свечение */
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  position: relative;
+}
+
+/* ШРИФТЫ */
+.title-group {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.game-title {
+  font-family: 'Archangelsk', Impact, sans-serif;
+  font-size: 6.5rem;
+  font-weight: bold;
+  color: #00e5ff;
+  text-shadow: 3px 3px 0 #b500ff, -2px -2px 10px rgba(0, 229, 255, 0.5);
+  margin: 0;
+  letter-spacing: 5px;
+}
+
+/* ================= СЛОГАН И ГЛИТЧ-ЭФФЕКТ ================= */
+.game-slogan {
+  font-family: 'RebelTypeDog', 'Courier New', monospace;
+  font-size: 1.8rem;
+  color: #ffcc00;
+  margin-top: 5px;
+  position: relative;
+  display: inline-block;
+  letter-spacing: 2px;
+  transition: 0.3s;
+}
+
+/* Искажение основного текста при наведении */
+.game-slogan:hover {
+  color: #ffffff;
+  animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+}
+
+/* Создаем два невидимых клона текста для расслоения */
+.game-slogan:hover::before,
+.game-slogan:hover::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Бирюзовый канал (смещается влево) */
+.game-slogan:hover::before {
+  left: 3px;
+  text-shadow: -2px 0 #00e5ff;
+  animation: glitch-anim-1 0.2s infinite linear alternate-reverse;
+}
+
+/* Фиолетовый канал (смещается вправо) */
+.game-slogan:hover::after {
+  left: -3px;
+  text-shadow: 2px 0 #b500ff;
+  animation: glitch-anim-2 0.3s infinite linear alternate-reverse;
+}
+
+/* Анимации хаотичного "срезания" слоев */
+@keyframes glitch-anim-1 {
+  0% { clip-path: inset(20% 0 80% 0); }
+  20% { clip-path: inset(60% 0 10% 0); }
+  40% { clip-path: inset(40% 0 50% 0); }
+  60% { clip-path: inset(80% 0 5% 0); }
+  80% { clip-path: inset(10% 0 70% 0); }
+  100% { clip-path: inset(30% 0 40% 0); }
+}
+
+@keyframes glitch-anim-2 {
+  0% { clip-path: inset(10% 0 60% 0); }
+  20% { clip-path: inset(30% 0 20% 0); }
+  40% { clip-path: inset(70% 0 10% 0); }
+  60% { clip-path: inset(20% 0 50% 0); }
+  80% { clip-path: inset(50% 0 30% 0); }
+  100% { clip-path: inset(5% 0 80% 0); }
+}
+
+@keyframes glitch-skew {
+  0% { transform: skew(0deg); }
+  20% { transform: skew(-2deg); }
+  40% { transform: skew(2deg); }
+  60% { transform: skew(-1deg); }
+  80% { transform: skew(1deg); }
+  100% { transform: skew(0deg); }
+}
+
+/* ================= КНОПКИ РЕЖИМОВ С УЛУЧШЕННЫМ ДИЗАЙНОМ ================= */
+.modes-container {
+  display: flex;
+  gap: 40px; /* Дадим им больше пространства для декораций */
+  margin-bottom: 70px;
+}
+
+.mode-wrapper {
+  position: relative;
+  width: 280px; /* Фиксируем ширину для аккуратности */
+}
+
+/* 1. Декоративная линия сверху, которая будет разъезжаться */
+.cyber-tech-line {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  width: 20%;
+  height: 2px;
+  background: #ffcc00;
+  transition: 0.4s ease-in-out;
+}
+
+/* 2. Декоративная штрих-линия (точки) внизу справа */
+.cyber-tech-dots {
+  position: absolute;
+  bottom: -15px;
+  right: 10px;
+  width: 25px;
+  height: 4px;
+  /* Рисуем полосатый паттерн CSS-градиентом */
+  background: repeating-linear-gradient(90deg, #00e5ff 0, #00e5ff 4px, transparent 4px, transparent 8px);
+  opacity: 0.5;
+  transition: 0.3s;
+}
+
+/* 3. Системный номер над кнопкой (SYS.M-01) */
+.cyber-mode-num {
+  position: absolute;
+  top: -28px;
+  right: 0;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  color: #444;
+  letter-spacing: 2px;
+  transition: 0.3s;
+}
+
+/* Сама кнопка режима */
+.mode-btn {
+  width: 100%;
+  background: rgba(10, 10, 15, 0.8);
+  border: 1px solid #333;
+  /* Толстый бирюзовый акцент слева */
+  border-left: 4px solid #00e5ff; 
+  color: #a0a0a0;
+  padding: 20px 20px;
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-align: left; /* Выравниваем текст по левому краю */
+  cursor: pointer;
+  /* Асимметричный срез: только правый верхний и левый нижний углы */
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  position: relative;
+  overflow: hidden;
+  transition: 0.3s;
+}
+
+/* Эффект голографического сканирования (пробегающий луч) */
+.mode-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.2), transparent);
+  transition: 0.6s ease-in-out;
+}
+
+/* --- СОСТОЯНИЕ: НАВЕДЕНИЕ (HOVER) --- */
+.mode-wrapper:hover .mode-btn {
+  border-color: #00e5ff;
+  color: #00e5ff;
+  background: rgba(0, 229, 255, 0.05);
+}
+
+/* Луч пробегает слева направо */
+.mode-wrapper:hover .mode-btn::before {
+  left: 150%;
+}
+
+/* Верхняя линия растягивается на всю ширину */
+.mode-wrapper:hover .cyber-tech-line {
+  width: 100%;
+  box-shadow: 0 0 10px #ffcc00;
+}
+
+.mode-wrapper:hover .cyber-mode-num {
+  color: #00e5ff;
+}
+
+/* --- СОСТОЯНИЕ: ВЫБРАННЫЙ РЕЖИМ (ACTIVE) --- */
+.mode-wrapper.selected .mode-btn {
+  background: #00e5ff; /* Заливаем бирюзовым */
+  color: #050508;      /* Текст делаем темным фоновым */
+  border-color: #00e5ff;
+  border-left-color: #b500ff; /* Левая полоса становится ВАШИМ фиолетовым! */
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
+}
+
+.mode-wrapper.selected .cyber-tech-line {
+  background: #b500ff; /* Линия сверху тоже фиолетовая */
+  width: 100%;
+  box-shadow: 0 0 15px #b500ff;
+}
+
+.mode-wrapper.selected .cyber-mode-num {
+  color: #b500ff;
+  text-shadow: 0 0 8px #b500ff;
+  font-weight: bold;
+}
+
+.mode-wrapper.selected .cyber-tech-dots {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px #00e5ff);
+}
+
+/* Всплывающая подсказка */
+.mode-tooltip {
+  position: absolute;
+  top: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 250px;
+  background: rgba(10, 10, 15, 0.95);
+  border: 1px solid #b500ff; /* Сделал границу подсказки фиолетовой */
+  color: #ccc;
+  padding: 15px;
+  font-size: 0.9rem;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.3s;
+  pointer-events: none;
+  z-index: 5;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.mode-wrapper:hover .mode-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ================= КНОПКА СТАРТ (ТАКТИЧЕСКИЙ ТРИГГЕР) ================= */
+.launch-btn-wrapper {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  opacity: 0.3; /* Тусклая до выбора режима */
+  transition: 0.4s ease-in-out;
+  position: relative;
+  width: 100%;
+  max-width: 450px; /* Ограничиваем ширину для красоты */
+}
+
+/* Загорается, когда выбран режим */
+.launch-btn-wrapper.active {
+  opacity: 1;
+  filter: drop-shadow(0 0 15px rgba(181, 0, 255, 0.4));
+}
+
+/* Системный микро-текст сверху и снизу */
+.launch-tech-top, .launch-tech-bottom {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  color: #b500ff;
+  letter-spacing: 2px;
+  transition: 0.3s;
+}
+
+.launch-tech-top {
+  align-self: flex-start;
+  margin-bottom: 5px;
+  padding-left: 20px;
+  border-left: 2px solid #b500ff; /* Маленькая засечка слева */
+}
+
+.launch-tech-bottom {
+  align-self: flex-end;
+  margin-top: 5px;
+  padding-right: 20px;
+  border-right: 2px solid #b500ff; /* Маленькая засечка справа */
+}
+
+/* Сама кнопка */
+.cyber-launch-btn {
+  position: relative;
+  background: rgba(10, 10, 15, 0.8);
+  border: 2px solid #b500ff;
+  color: #00e5ff;
+  padding: 20px 40px;
+  /* Используем ваш крутой шрифт для кнопки */
+  font-family: 'Archangelsk', Impact, sans-serif;
+  font-size: 2.5rem;
+  letter-spacing: 5px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px; /* Расстояние между скобками и текстом */
+  /* Форма с двумя срезанными углами (левый верхний, правый нижний) */
+  clip-path: polygon(25px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 25px);
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Предупреждающие штрих-линии на заднем фоне кнопки */
+.cyber-launch-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  height: 100%;
+  /* Рисуем наклонные полосы */
+  background: repeating-linear-gradient(45deg, transparent, transparent 15px, rgba(181, 0, 255, 0.1) 15px, rgba(181, 0, 255, 0.1) 30px);
+  z-index: 0;
+  transition: 0.4s;
+}
+
+/* Текст кнопки */
+.btn-text {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+/* Анимированные прицельные скобки */
+.bracket {
+  position: relative;
+  z-index: 1;
+  color: #b500ff;
+  font-weight: normal;
+  transition: 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Эффект пружины */
+}
+
+/* ================= ЭФФЕКТЫ ПРИ НАВЕДЕНИИ (HOVER) ================= */
+
+/* Кнопка плотно заливается фиолетовым, рамка становится бирюзовой */
+.launch-btn-wrapper.active:hover .cyber-launch-btn {
+  background: #b500ff;
+  border-color: #00e5ff;
+  box-shadow: 0 0 30px rgba(181, 0, 255, 0.7);
+  transform: scale(1.02);
+}
+
+/* Штрих-линии делаем темными, чтобы они создавали текстуру, но не мешали тексту */
+.launch-btn-wrapper.active:hover .cyber-launch-btn::before {
+  background: repeating-linear-gradient(45deg, transparent, transparent 15px, rgba(5, 5, 8, 0.2) 15px, rgba(5, 5, 8, 0.2) 30px);
+}
+
+/* Текст и скобки становятся ТЕМНЫМИ (вырезанными) с яркой бирюзовой тенью */
+.launch-btn-wrapper.active:hover .btn-text,
+.launch-btn-wrapper.active:hover .bracket-left,
+.launch-btn-wrapper.active:hover .bracket-right {
+  color: #050508; /* Цвет фона страницы — идеальный контраст */
+  text-shadow: 2px 2px 0 #00e5ff; /* Эффект смещенного бирюзового канала */
+}
+
+/* Скобки "захватывают" текст (сдвигаются внутрь) */
+.launch-btn-wrapper.active:hover .bracket-left {
+  transform: translateX(15px);
+}
+
+.launch-btn-wrapper.active:hover .bracket-right {
+  transform: translateX(-15px);
+}
+
+/* Системный микро-текст загорается бирюзовым */
+.launch-btn-wrapper.active:hover .launch-tech-top,
+.launch-btn-wrapper.active:hover .launch-tech-bottom {
+  color: #00e5ff;
+  text-shadow: 0 0 8px #00e5ff;
+  border-color: #00e5ff;
+}
+
+/* ================= ПРАВИЛА ================= */
+.rules-link {
+  position: absolute;
+  bottom: 20px;
+  color: #a0a0a0;
+  text-decoration: underline;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.3s;
+  letter-spacing: 2px;
+}
+
+.rules-link:hover {
+  color: #ffcc00;
+  text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+}
+
+.rules-content {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 15px;
+}
+
+.rules-content h3 {
+  color: #ffcc00;
+  margin-top: 25px;
+  border-bottom: 1px dashed #555;
+  padding-bottom: 5px;
+}
+
+/* ================= МОДАЛЬНЫЕ ОКНА И ГОЛОГРАММЫ ================= */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(2, 2, 5, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 100;
+  display: flex;
+  justify-content: center; /* Центрирует окна Правил и Настроек по горизонтали */
+  align-items: center;     /* Центрирует окна Правил и Настроек по вертикали */
+  overflow: hidden; 
+}
+
+/* Базовый стиль голографического окна */
+.cyber-modal {
+  background-image: 
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 229, 255, 0.03) 2px, rgba(0, 229, 255, 0.03) 4px),
+    linear-gradient(135deg, rgba(15, 10, 25, 0.25) 0%, rgba(30, 0, 50, 0.15) 100%);
+  padding: 40px;
+  box-shadow: inset 0 0 40px rgba(0, 229, 255, 0.05), 0 20px 50px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+/* ВНУТРЕННИЙ СВЕТЯЩИЙСЯ КОНТУР */
+.cyber-modal::before {
+  content: '';
+  position: absolute;
+  top: 5px; right: 5px; bottom: 5px; left: 5px;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  pointer-events: none;
+  clip-path: inherit; 
+  z-index: -1;
+}
+
+/* ================= АНИМАЦИИ ================= */
+@keyframes slideInRight {
+  /* СЕКРЕТ ЗДЕСЬ: 500px заставит окно и линию лететь с абсолютно одинаковой скоростью! */
+  0% { transform: translateX(500px); opacity: 0; filter: blur(10px); }
+  100% { transform: translateX(0); opacity: 1; filter: blur(0); }
+}
+
+@keyframes popInHolo {
+  0% { transform: scale(0.9) translateY(20px); opacity: 0; filter: blur(15px); }
+  100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0); }
+}
+
+/* ================= СПЕЦИФИЧНЫЕ ОКНА (СЛОЖНЫЕ ФОРМЫ) ================= */
+
+/* Панель профиля */
+.profile-panel {
+  position: absolute;
+  right: 0;
+  top: 1vh;
+  height: 88vh;
+  width: 400px;
+  border-left: 2px solid #00e5ff;
+  border-top: 2px solid rgba(181, 0, 255, 0.5);
+  clip-path: polygon(40px 0, 100% 0, 100% 100%, 25px 100%, 25px 35%, 0 calc(35% - 25px), 0 40px);
+  display: flex;
+  flex-direction: column;
+  animation: slideInRight 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* Центральные окна (Правила, Настройки) */
+.center-modal {
+  width: 650px;
+  border-top: 2px solid #00e5ff;
+  border-bottom: 2px solid #b500ff;
+  clip-path: polygon(
+    30px 0, 
+    100% 0, 
+    100% 100%, 
+    25px 100%, 
+    25px calc(35% + 25px), 
+    0 35%, 
+    0 30px
+  );
+  animation: popInHolo 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* ================= ПАРЯЩАЯ ЛИНИЯ ДЛЯ ПРОФИЛЯ ================= */
+.static-cyber-bar {
+  position: absolute;
+  right: 470px; 
+  top: calc(1vh + 35% + 10px); 
+  bottom: calc(11vh + -60px); 
+  width: 10px;
+  background: #00e5ff;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
+  clip-path: polygon(0 0, 100% 7px, 100% 100%, 0 100%);
+  z-index: 10;
+  animation: slideInRight 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* ================= ДЕКОРАТИВНЫЕ МЕХАНИЧЕСКИЕ СКОБКИ ================= */
+.holo-accent {
+  position: absolute;
+  width: 60px;
+  height: 25px;
+  z-index: 5;
+}
+
+.holo-accent.top-left {
+  top: -2px; left: 30px; border-top: 4px solid #00e5ff;
+  background: rgba(0, 229, 255, 0.2); box-shadow: 0 0 15px rgba(0, 229, 255, 0.6);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 10px 100%);
+}
+
+.holo-accent.bottom-right {
+  bottom: -2px; right: 50px; border-bottom: 4px solid #b500ff;
+  background: rgba(181, 0, 255, 0.2); box-shadow: 0 0 15px rgba(181, 0, 255, 0.6);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+}
+
+
+/* ================= ЭЛЕМЕНТЫ ВНУТРИ ОКОН ================= */
+.modal-title.blue-outline {
+  font-size: 2.2rem;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+  -webkit-text-stroke: 1px #00e5ff;
+  text-align: center;
+  margin-top: 0;
+  letter-spacing: 5px;
+}
+
+.avatar-placeholder {
+  width: 140px;
+  height: 140px;
+  background: rgba(0, 229, 255, 0.05);
+  border: 2px solid #00e5ff;
+  margin: 0 auto 30px auto;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00e5ff;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+}
+
+.user-details { font-size: 1.1rem; line-height: 2; margin-bottom: 40px; }
+.highlight { color: #ffcc00; font-weight: bold; text-shadow: 0 0 5px rgba(255, 204, 0, 0.5); }
+.level-section { margin-bottom: auto; }
+
+.level-bar-bg {
+  width: 100%;
+  height: 15px;
+  background: rgba(0,0,0,0.6);
+  border: 1px solid #00e5ff;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.level-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b500ff, #00e5ff);
+  box-shadow: 0 0 15px #00e5ff;
+}
+.exp-text {
+  font-size: 0.9rem;
+  color: #00e5ff;
+  text-align: right;
+  margin-top: 5px;
+}
+
+.leaderboard-btn {
+  background: rgba(181, 0, 255, 0.2);
+  color: #fff;
+  border: 1px solid #b500ff;
+  padding: 20px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+  margin-top: 30px;
+  transition: 0.3s;
+}
+.leaderboard-btn:hover { background: #b500ff; box-shadow: 0 0 20px rgba(181, 0, 255, 0.8); }
+
+.settings-sliders { display: flex; flex-direction: column; gap: 15px; margin-top: 30px; }
+.cyber-slider { width: 100%; margin-bottom: 20px; accent-color: #b500ff; }
+
+.edit-profile-btn { 
+  background: rgba(0, 229, 255, 0.1); 
+  color: #00e5ff; 
+  border: 1px solid #00e5ff; 
+  padding: 15px; 
+  width: 100%; 
+  cursor: pointer; 
+  transition: 0.3s;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.edit-profile-btn:hover { background: rgba(0, 229, 255, 0.3); box-shadow: 0 0 15px rgba(0, 229, 255, 0.4); }
+
+.edit-form { display: flex; flex-direction: column; gap: 15px; }
+.cyber-input { 
+  background: rgba(0,0,0,0.4); 
+  border: 1px solid rgba(0, 229, 255, 0.3); 
+  border-left: 3px solid #b500ff;
+  color: #00e5ff; 
+  padding: 15px; 
+  font-family: inherit; 
+  font-size: 1.1rem; 
+  transition: 0.3s;
+}
+.cyber-input:focus { outline: none; border-color: #00e5ff; box-shadow: inset 0 0 10px rgba(0, 229, 255, 0.2); }
+
+.save-btn { 
+  background: #00e5ff; 
+  color: #000; 
+  border: none; 
+  padding: 15px; 
+  font-weight: bold; 
+  cursor: pointer; 
+  margin-top: 10px; 
+  transition: 0.3s;
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+.save-btn:hover { background: #fff; box-shadow: 0 0 25px rgba(0, 229, 255, 0.8); }

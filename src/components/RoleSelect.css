@@ -1,0 +1,447 @@
+.role-select-layout {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 40px;
+    box-sizing: border-box;
+    background: #050508;
+    color: #fff;
+  }
+  
+  .role-header-nav {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+  
+  .cyber-back-btn {
+    background: transparent;
+    border: 1px solid #00e5ff;
+    color: #00e5ff;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  
+  .cyber-back-btn:hover {
+    background: rgba(0, 229, 255, 0.2);
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+  }
+  
+  .cyber-title {
+    margin: 0;
+    font-size: 2.5rem;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #00e5ff;
+    letter-spacing: 5px;
+  }
+  
+  .cyber-subtitle {
+    margin: 5px 0 0 0;
+    font-size: 1rem;
+    color: #b500ff;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 2px;
+  }
+  
+  /* Сетка досье */
+  .dossier-grid {
+    display: flex;
+    gap: 20px;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .dossier-card {
+    flex: 1;
+    height: 60vh;
+    background: rgba(10, 10, 15, 0.8);
+    border: 1px solid #333;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+    transition: 0.3s ease;
+    clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+  }
+  
+  .dossier-card:hover {
+    border-color: var(--role-color);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    transform: translateY(-10px);
+  }
+  
+  .dossier-card.active {
+    background: rgba(20, 20, 30, 0.95);
+    border-color: var(--role-color);
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8), 0 0 20px var(--role-color);
+  }
+  
+  .dossier-card.disabled {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  
+  .dossier-id {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #666;
+    text-align: right;
+    margin-bottom: 10px;
+  }
+  
+  /* Место под ваши картинки */
+  .dossier-image-container {
+    width: 100%;
+    height: 200px;
+    background: #111;
+    border: 1px dashed #555;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .dossier-image-placeholder {
+    font-size: 0.8rem;
+    color: #444;
+  }
+  
+  .dossier-name {
+    margin: 0 0 5px 0;
+    font-size: 1.5rem;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+  
+  .active .dossier-name {
+    color: var(--role-color);
+    text-shadow: 0 0 10px var(--role-color);
+  }
+  
+  /* ================= ИНФОРМАЦИЯ О ПЕРСОНАЖЕ ================= */
+/* ================= КОНТЕЙНЕР ДЛЯ ФОТО (КИБЕР-РАМКА) ================= */
+.dossier-image-container {
+    width: 100%;
+    height: 200px; /* Возвращаем исходную высоту, при которой влезают статы */
+    flex-shrink: 0; /* ВОТ СЕКРЕТ: это не даст тексту Учителя сплющить картинку! */
+    background-color: #050508;
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid #222;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  /* ЛЕВАЯ ПАНЕЛЬ: Вертикальный технический текст */
+  .dossier-image-container::before {
+    content: 'DATA.STREAM // SECURE';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 35px;
+    background: rgba(0, 0, 0, 0.85);
+    border-right: 1px solid #333;
+    color: #555;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    /* Разворачиваем текст вертикально снизу вверх */
+    writing-mode: vertical-rl;
+    transform: rotate(180deg); 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: 0.3s;
+  }
+  
+  /* ПРАВАЯ ПАНЕЛЬ: Светодиодный индикатор статуса */
+  .dossier-image-container::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 15px;
+    background: rgba(0, 0, 0, 0.85);
+    border-left: 1px solid #333;
+    /* Толстая линия, которая принимает цвет персонажа */
+    box-shadow: inset 3px 0 0 var(--role-color);
+    z-index: 2;
+    transition: 0.3s;
+  }
+  
+ /* Когда карточка выбрана (активна) — панели "оживают" и светятся */
+ .dossier-card.active .dossier-image-container::before {
+    color: var(--role-color);
+    text-shadow: 0 0 5px var(--role-color);
+    border-right-color: var(--role-color);
+    opacity: 1;
+  }
+  
+  .dossier-card.active .dossier-image-container::after {
+    box-shadow: inset 3px 0 10px var(--role-color), inset 3px 0 0 var(--role-color);
+    border-left-color: var(--role-color);
+    opacity: 1;
+  }
+  
+  /* При наведении курсора — ПОЛНОСТЬЮ прячем боковые панели */
+  .dossier-card:hover .dossier-image-container::before,
+  .dossier-card:hover .dossier-image-container::after {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  /* ================= СТИЛИ ДЛЯ КАРТИНОК ПЕРСОНАЖЕЙ ================= */
+.dossier-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; 
+  opacity: 0.6;
+  filter: grayscale(40%) contrast(1.2);
+  transition: all 0.3s ease;
+  z-index: 1;
+}
+
+.active .dossier-img {
+  opacity: 1;
+  filter: grayscale(0%) contrast(1.1);
+}
+
+.dossier-card:hover .dossier-img {
+  filter: blur(4px) brightness(0.4);
+}
+  
+/* ================= ВСПЛЫВАЮЩАЯ СПОСОБНОСТЬ (HOVER) ================= */
+.ability-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    /* Делаем фон чуть темнее и плотнее */
+    background: rgba(5, 5, 8, 0.95);
+    /* Добавляем эффект матового стекла, чтобы размыть всё, что под панелью */
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    /* Вытягиваем слой поверх картинки и боковых панелей! */
+    z-index: 10;
+    
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    box-sizing: border-box;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border-bottom: 2px solid var(--role-color);
+  }
+  
+  /* При наведении на карточку показываем способность поверх фото! */
+  .dossier-card:hover .ability-overlay {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .ability-icon {
+    font-size: 1.8rem; /* Чуть увеличили иконку */
+    color: var(--role-color);
+    margin-bottom: 8px;
+    text-shadow: 0 0 15px var(--role-color);
+  }
+  
+  .ability-name {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 12px;
+    letter-spacing: 1.5px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 1); /* Тень для отрыва от фона */
+  }
+  
+  .ability-desc {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem; /* Сделали шрифт капельку крупнее */
+    color: #fff; /* Был серый, теперь чистый белый для идеальной читаемости */
+    margin: 0;
+    line-height: 1.5;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 1); /* Дополнительная тень для текста */
+  }
+  /* ================= ТЕКСТЫ И РЕСУРСЫ ================= */
+  .dossier-name {
+    margin: 0 0 5px 0;
+    font-size: 1.5rem;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+  
+  .active .dossier-name {
+    color: var(--role-color);
+    text-shadow: 0 0 10px var(--role-color);
+  }
+  
+  .dossier-class {
+    margin: 0 0 10px 0;
+    font-size: 0.8rem;
+    color: #888;
+    min-height: 32px; /* Резервируем место ровно под 2 строчки текста */
+  }
+  .dossier-class span {
+    color: #fff;
+    font-weight: bold;
+  }
+  
+  .dossier-desc-text {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #aaa;
+    margin: 0 0 20px 0;
+    line-height: 1.4;
+    height: 40px; /* Фиксируем высоту, чтобы карточки не прыгали */
+    overflow: hidden;
+  }
+  
+  .dossier-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+  }
+  
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+  }
+  
+  .stat-label {
+    width: 30px;
+    color: #888;
+  }
+  
+  .active .stat-label {
+    color: #fff;
+  }
+  
+  .stat-bar {
+    flex: 1;
+    height: 8px;
+    background: #222;
+    border-left: 1px solid #444;
+  }
+  
+  .stat-fill {
+    height: 100%;
+    background: #555;
+    transition: 0.5s ease-out;
+  }
+  
+  .active .stat-fill {
+    background: var(--role-color);
+    box-shadow: 0 0 10px var(--role-color);
+  }
+  
+  /*Панель с кнопкой*/
+  .role-action-panel {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+  
+/* ================= КИБЕРПАНК КНОПКА-ТЕРМИНАЛ ================= */
+.role-action-panel {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+    position: relative;
+  }
+  
+  .cyber-confirm-btn {
+    /* Темный индустриальный фон с полосками сканирования */
+    background: rgba(5, 5, 10, 0.9);
+    color: #337788;
+    border: 1px dashed #225566;
+    
+    /* Увеличиваем верхний отступ, чтобы текст визуально опустился ниже метки */
+    padding: 22px 45px 13px 45px; 
+    
+    /* Используем индустриальный шрифт Rajdhani */
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    
+    /* Строгая угловатая форма */
+    clip-path: polygon(
+      15px 0, 
+      100% 0, 
+      100% calc(100% - 15px), 
+      calc(100% - 15px) 100%, 
+      0 100%, 
+      0 15px
+    );
+    
+    opacity: 0.4;
+    pointer-events: none;
+    transition: all 0.25s ease;
+  }
+  
+  /* Когда персонаж выбран — терминал "оживает" (включается питание) */
+  .cyber-confirm-btn:not([disabled]) {
+    opacity: 1;
+    pointer-events: auto;
+    background: rgba(0, 229, 255, 0.08);
+    color: #00e5ff;
+    border: 1px solid #00e5ff;
+    box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.2), 0 0 15px rgba(0, 229, 255, 0.2);
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+  }
+  
+  /* Декоративный уголок-метка в стиле интерфейсов киберимплантов */
+  .cyber-confirm-btn:not([disabled])::before {
+    content: 'SYS.READY //';
+    position: absolute;
+    top: 4px; left: 10px;
+    font-size: 0.55rem;
+    color: #00e5ff;
+    letter-spacing: 1px;
+    opacity: 0.6;
+  }
+  
+  /* При наведении — кнопка активируется на максимум (взрыв энергии) */
+  .cyber-confirm-btn:not([disabled]):hover {
+    background: #00e5ff;
+    color: #05050a;
+    border-color: #fff;
+    text-shadow: none;
+    box-shadow: 0 0 30px #00e5ff, 0 0 60px rgba(0, 229, 255, 0.5);
+    transform: translateY(-2px);
+  }
+  
+  /* Эффект мигающего курсора в конце текста для терминального вайба */
+  .cyber-confirm-btn:not([disabled])::after {
+    content: '_';
+    animation: cursorBlink 0.8s infinite;
+    margin-left: 4px;
+  }
+  
+  @keyframes cursorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
