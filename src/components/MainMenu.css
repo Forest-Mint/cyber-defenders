@@ -738,13 +738,15 @@
 
   /* Иконки профиля и настроек */
   .top-nav {
-    top: 10px;
-    right: 15px;
-    gap: 12px;
+    top: 8px;
+    right: 12px;
+    gap: 8px;
   }
 
   .icon-btn {
-    font-size: 1.4rem;
+    width: 30px;
+    height: 30px;
+    font-size: 0.85rem;
   }
 
   /* Боковые декорации */

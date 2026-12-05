@@ -979,8 +979,8 @@
 
   /* 3. Нижняя панель (сжата по высоте, не перекрывает поле боя) */
   .hud-footer {
-    height: 95px;
-    padding: 0 20px 8px 20px;
+    height: 92px;
+    padding: 0 14px 6px 14px;
   }
 
   .action-panel {
@@ -1011,10 +1011,10 @@
   }
 
   .player-hand-container {
-    width: 400px;
-    height: 95px;
+    width: 380px;
+    height: 92px;
     /* Подвигаем веер ближе к центру и делаем карты чуть крупнее */
-    transform: translateX(-30px) scale(0.62);
+    transform: translateX(10px) scale(0.54);
     transform-origin: bottom right;
   }
 

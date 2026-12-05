@@ -588,12 +588,13 @@
 
   /* 3. Кнопка подтверждения снизу */
   .role-action-panel {
-    margin-top: 6px;
+    margin-top: 4px;
   }
 
   .cyber-confirm-btn {
-    padding: 10px 22px 5px 22px;
-    font-size: 0.85rem;
-    letter-spacing: 2px;
+    padding: 12px 18px 5px 18px;
+    font-size: 0.78rem;
+    letter-spacing: 1.5px;
+    position: relative;
   }
 }
