@@ -764,3 +764,261 @@
   text-align: center;
   margin-top: -5px;
 }
+
+/* ================= МОБИЛЬНЫЙ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ ================= */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  .game-board-layout {
+    height: 100dvh;
+  }
+
+  /* 1. Компактная верхняя панель (HUD) */
+  .hud-header {
+    padding: 6px 16px;
+    gap: 10px;
+  }
+
+  .hud-top-left {
+    gap: 10px;
+  }
+
+  .player-avatar-box {
+    width: 44px;
+    height: 44px;
+  }
+
+  .avatar-role-text {
+    font-size: 0.42rem;
+    padding: 1px 0;
+  }
+
+  .cyber-health-panel {
+    height: 26px;
+  }
+
+  .health-heart-box {
+    width: 28px;
+    font-size: 0.95rem;
+  }
+
+  .health-blocks-track {
+    gap: 3px;
+    padding: 0 8px 0 6px;
+  }
+
+  .tech-health-block {
+    width: 8px;
+    height: 13px;
+  }
+
+  .health-label,
+  .health-status,
+  .timer-label {
+    font-size: 0.55rem;
+    letter-spacing: 1px;
+  }
+
+  /* Компактный счётчик раундов по центру */
+  .cyber-round-minimal {
+    padding: 0 14px;
+    min-width: 110px;
+  }
+
+  .minimal-header {
+    font-size: 0.5rem;
+    margin-top: 4px;
+    letter-spacing: 2px;
+  }
+
+  .min-current {
+    font-size: 1.5rem;
+  }
+
+  .min-divider,
+  .min-total {
+    font-size: 0.85rem;
+  }
+
+  .minimal-progress-track {
+    margin-top: 4px;
+    margin-bottom: 5px;
+    gap: 4px;
+  }
+
+  .cyber-timer-wrapper {
+    width: 155px;
+    gap: 3px;
+  }
+
+  .timer-value {
+    font-size: 1.1rem;
+  }
+
+  .cyber-timer-track {
+    height: 9px;
+  }
+
+  /* 2. Поле боя (строго по центру, без наездов) */
+  .battlefield {
+    padding: 0 24px;
+  }
+
+  /* Колода сброса слева */
+  .discard-pile {
+    gap: 6px;
+  }
+
+  .discard-bg {
+    width: 82px;
+    height: 124px;
+  }
+
+  .discard-label {
+    font-size: 0.65rem;
+  }
+
+  /* Контейнер угрозы по центру */
+  .threat-container {
+    width: 168px;
+    height: auto;
+  }
+
+  /* Стадия 1: Сканирование */
+  .scanner-line {
+    width: 150px;
+    margin-bottom: 10px;
+  }
+
+  .scan-text {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    margin-right: -2px;
+  }
+
+  /* Стадия 2: Треугольник ВНИМАНИЕ */
+  .cyber-triangle-wrapper {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+  }
+
+  .warning-text-neon {
+    font-size: 0.85rem;
+    letter-spacing: 6px;
+    margin-right: -6px;
+  }
+
+  /* Стадия 3: Карта угрозы */
+  .threat-card,
+  .threat-overlay {
+    min-height: 235px;
+  }
+
+  /* Уменьшаем и сдвигаем уголки, чтобы не наезжали на текст */
+  .threat-card::before,
+  .threat-card::after {
+    width: 10px;
+    height: 10px;
+  }
+  .threat-card::before { top: 6px; left: 6px; }
+  .threat-card::after { bottom: 6px; right: 6px; }
+
+  .threat-overlay {
+    padding: 12px 13px;
+  }
+
+  .threat-header {
+    font-size: 0.48rem;
+    letter-spacing: 2px;
+    margin-bottom: 3px;
+  }
+
+  .threat-title {
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+
+  .threat-card-image {
+    height: 92px;
+    margin: 4px 0 7px 0;
+  }
+
+  .threat-desc {
+    font-size: 0.56rem;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  .threat-footer {
+    font-size: 0.58rem;
+    padding-top: 2px;
+  }
+
+  .threat-power {
+    font-size: 0.78rem;
+  }
+
+  /* Спасательный круг справа */
+  .lifebuoy-container {
+    gap: 4px;
+  }
+
+  .cyber-lifebuoy-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .lifebuoy-symbol {
+    font-size: 1.3rem;
+  }
+
+  .lifebuoy-label {
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+  }
+
+  /* 3. Нижняя панель (сжата по высоте, не перекрывает поле боя) */
+  .hud-footer {
+    height: 95px;
+    padding: 0 20px 8px 20px;
+  }
+
+  .action-panel {
+    gap: 5px;
+    margin-bottom: 0;
+  }
+
+  .cyber-action-btn {
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    padding: 5px 12px;
+  }
+
+  .cyber-skill-btn {
+    margin-top: 2px;
+    padding: 5px 12px;
+    gap: 6px;
+  }
+
+  .skill-icon {
+    width: 14px;
+    height: 14px;
+  }
+
+  .skill-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+  }
+
+  .player-hand-container {
+    width: 400px;
+    height: 95px;
+    /* Подвигаем веер ближе к центру и делаем карты чуть крупнее */
+    transform: translateX(-30px) scale(0.62);
+    transform-origin: bottom right;
+  }
+
+  .defense-card:hover {
+    transform: rotate(0deg) translateY(-85px) scale(1.25);
+  }
+}

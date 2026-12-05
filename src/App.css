@@ -3,3 +3,59 @@ body, html {
   padding: 0;
   background-color: #0d0d0d; /* Задаем цвет фона на всю страницу */
 }
+.rotate-device-overlay {
+  display: none;
+}
+
+@media screen and (max-width: 768px) and (orientation: portrait) {
+  .app-container > *:not(.rotate-device-overlay) {
+    display: none !important;
+  }
+
+  .rotate-device-overlay {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 9999;
+    background: #05050a;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .rotate-box {
+    width: 100%;
+    max-width: 320px;
+    box-sizing: border-box;
+    border: 1px solid #00e5ff;
+    padding: 25px 18px;
+    background: rgba(0, 229, 255, 0.05);
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.2);
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+  }
+
+  .rotate-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    color: #00e5ff;
+  }
+
+  .rotate-box h2 {
+    color: #00e5ff;
+    letter-spacing: 2px;
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+  }
+
+  .rotate-box p {
+    color: #aaa;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    margin: 0;
+    line-height: 1.4;
+  }
+}

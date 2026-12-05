@@ -34,6 +34,14 @@ function App() {
 
   return (
     <div className="app-container">
+      {/* Заглушка для вертикального экрана на телефоне */}
+      <div className="rotate-device-overlay">
+        <div className="rotate-box">
+          <div className="rotate-icon">📱 ↻</div>
+          <h2>ПОВЕРНИТЕ УСТРОЙСТВО</h2>
+          <p>СИСТЕМА «КИБЕРЗАЩИТНИКИ» ТРЕБУЕТ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ</p>
+        </div>
+      </div>
       
       {currentScreen === 'loading' && (
         <LoadingScreen onFinishLoading={handleLoadingFinish} />

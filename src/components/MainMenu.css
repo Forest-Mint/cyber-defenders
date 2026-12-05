@@ -730,3 +730,241 @@
   clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
 }
 .save-btn:hover { background: #fff; box-shadow: 0 0 25px rgba(0, 229, 255, 0.8); }
+/* ================= МОБИЛЬНЫЙ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ ================= */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  .main-content {
+    padding: 10px 20px 28px 20px;
+  }
+
+  /* Иконки профиля и настроек */
+  .top-nav {
+    top: 10px;
+    right: 15px;
+    gap: 12px;
+  }
+
+  .icon-btn {
+    font-size: 1.4rem;
+  }
+
+  /* Боковые декорации */
+  .cyber-side-decor {
+    display: flex;
+    width: 24px;
+    gap: 14px;
+    opacity: 0.45;
+  }
+
+  .left-decor {
+    left: 10px;
+  }
+
+  .right-decor {
+    right: 10px;
+  }
+
+  .decor-line {
+    height: 16vh;
+  }
+
+  .decor-text {
+    font-size: 0.55rem;
+    letter-spacing: 3px;
+  }
+
+  .decor-bar {
+    height: 65px;
+  }
+
+  .decor-bar-dashed {
+    height: 85px;
+  }
+
+  /* Заголовок и слоган */
+  .title-group {
+    margin-bottom: 28px;
+  }
+
+  .game-title {
+    font-size: 2.8rem;
+    letter-spacing: 3px;
+    line-height: 1;
+  }
+
+  .game-slogan {
+    font-size: 0.85rem;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Кнопки выбора режима (теперь резиновые, влезут на любую ширину) */
+  .modes-container {
+    gap: 15px;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 720px;
+    justify-content: center;
+  }
+
+  .mode-wrapper {
+    width: auto;
+    flex: 1;
+    max-width: 220px;
+  }
+
+  .cyber-mode-num {
+    top: -18px;
+    font-size: 0.65rem;
+  }
+
+  .cyber-tech-line {
+    top: -6px;
+  }
+
+  .cyber-tech-dots {
+    bottom: -10px;
+  }
+
+  .mode-btn {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  /* На сенсорном экране всплывающая подсказка перекрывает кнопку старта */
+  .mode-tooltip {
+    display: none;
+  }
+
+  /* Кнопка Старт */
+  .launch-btn-wrapper {
+    margin-top: 4px;
+    max-width: 300px;
+  }
+
+  .launch-tech-top,
+  .launch-tech-bottom {
+    font-size: 0.6rem;
+  }
+
+  .cyber-launch-btn {
+    padding: 8px 20px;
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+    gap: 10px;
+    clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+  }
+
+  /* Ссылка на правила */
+  .rules-link {
+    bottom: 8px;
+    font-size: 0.7rem;
+  }
+
+  /* Модальные окна (Профиль, Настройки, Правила) */
+  .cyber-modal {
+    padding: 18px 25px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  /* Компактные отступы для центральных окон (Настройки, Правила) */
+  .center-modal {
+    width: 82%;
+    max-width: 520px;
+    padding: 16px 34px 16px 40px; /* Запас слева под вырез и справа для ползунков */
+  }
+
+  .edit-profile-btn {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+
+  .settings-sliders {
+    margin-top: 14px;
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+
+  .cyber-slider {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 8px 0;
+  }
+
+  .profile-panel {
+    width: 340px;
+    height: 94vh;
+    top: 3vh;
+    padding: 14px 20px 14px 34px; /* Запас слева под скошенный вырез */
+  }
+
+  .static-cyber-bar {
+    display: none;
+  }
+
+  .modal-title.blue-outline {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+
+  .avatar-placeholder {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    margin: 0 auto 8px auto;
+    font-size: 0.55rem;
+    line-height: 1.15;
+    text-align: center;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+
+  .user-details {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+
+  .level-section {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+
+  .level-bar-bg {
+    height: 10px;
+    margin-top: 4px;
+  }
+
+  .exp-text {
+    font-size: 0.72rem;
+    margin-top: 3px;
+  }
+
+  .leaderboard-btn {
+    padding: 9px;
+    font-size: 0.85rem;
+    margin-top: auto;
+  }
+
+  .rules-content {
+    max-height: 220px;
+    font-size: 0.8rem;
+  }
+
+  /* Компактная форма редактирования профиля */
+  .edit-form {
+    gap: 8px;
+  }
+
+  .cyber-input {
+    padding: 7px 12px;
+    font-size: 0.85rem;
+  }
+
+  .save-btn {
+    padding: 9px;
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+}

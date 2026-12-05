@@ -51,18 +51,20 @@
   /* Сетка досье */
   .dossier-grid {
     display: flex;
-    gap: 20px;
-    flex: 1;
+    gap: 18px;
+    flex: none;
+    margin: auto 0;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
   }
   
   .dossier-card {
     flex: 1;
-    height: 60vh;
+    min-width: 0;
+    height: auto; 
     background: rgba(10, 10, 15, 0.8);
     border: 1px solid #333;
-    padding: 20px;
+    padding: 18px 16px;
     display: flex;
     flex-direction: column;
     cursor: pointer;
@@ -128,58 +130,57 @@
   /* ================= ИНФОРМАЦИЯ О ПЕРСОНАЖЕ ================= */
 /* ================= КОНТЕЙНЕР ДЛЯ ФОТО (КИБЕР-РАМКА) ================= */
 .dossier-image-container {
-    width: 100%;
-    height: 200px; /* Возвращаем исходную высоту, при которой влезают статы */
-    flex-shrink: 0; /* ВОТ СЕКРЕТ: это не даст тексту Учителя сплющить картинку! */
-    background-color: #050508;
-    background-image: 
-      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 20px 20px;
-    border: 1px solid #222;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 20px;
-    position: relative;
-    overflow: hidden;
-  }
-  
-  /* ЛЕВАЯ ПАНЕЛЬ: Вертикальный технический текст */
-  .dossier-image-container::before {
-    content: 'DATA.STREAM // SECURE';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 35px;
-    background: rgba(0, 0, 0, 0.85);
-    border-right: 1px solid #333;
-    color: #555;
-    font-family: 'Courier New', monospace;
-    font-size: 0.65rem;
-    letter-spacing: 4px;
-    /* Разворачиваем текст вертикально снизу вверх */
-    writing-mode: vertical-rl;
-    transform: rotate(180deg); 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-    transition: 0.3s;
-  }
-  
-  /* ПРАВАЯ ПАНЕЛЬ: Светодиодный индикатор статуса */
-  .dossier-image-container::after {
-    content: '';
-    position: absolute;
-    right: 0; top: 0; bottom: 0;
-    width: 15px;
-    background: rgba(0, 0, 0, 0.85);
-    border-left: 1px solid #333;
-    /* Толстая линия, которая принимает цвет персонажа */
-    box-shadow: inset 3px 0 0 var(--role-color);
-    z-index: 2;
-    transition: 0.3s;
-  }
+  width: 100%;
+  height: 190px;
+  flex-shrink: 0;
+  background-color: #050508;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid #222;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ЛЕВАЯ ПАНЕЛЬ: Чёткая надпись в одну строку */
+.dossier-image-container::before {
+  content: 'DATA.STREAM // SECURE';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 24px;
+  background: rgba(0, 0, 0, 0.85);
+  border-right: 1px solid #333;
+  color: #555;
+  font-family: 'Courier New', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 2px;
+  white-space: nowrap; /* Запрещаем перенос на вторую строку */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg); 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: 0.3s;
+}
+
+/* ПРАВАЯ ПАНЕЛЬ: Тонкий аккуратный индикатор */
+.dossier-image-container::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 8px;
+  background: rgba(0, 0, 0, 0.85);
+  border-left: 1px solid #333;
+  box-shadow: inset 3px 0 0 var(--role-color);
+  z-index: 2;
+  transition: 0.3s;
+}
   
  /* Когда карточка выбрана (активна) — панели "оживают" и светятся */
  .dossier-card.active .dossier-image-container::before {
@@ -304,10 +305,10 @@
     font-family: 'Courier New', monospace;
     font-size: 0.8rem;
     color: #aaa;
-    margin: 0 0 20px 0;
-    line-height: 1.4;
-    height: 40px; /* Фиксируем высоту, чтобы карточки не прыгали */
-    overflow: hidden;
+    margin: 0 0 16px 0;
+    line-height: 1.35;
+    height: auto;
+    overflow: visible;
   }
   
   .dossier-stats {
@@ -445,3 +446,154 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }
   }
+
+  /* ================= МОБИЛЬНЫЙ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ ================= */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  .role-select-layout {
+    padding: 8px 14px;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* 1. Компактная шапка */
+  .role-header-nav {
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .cyber-back-btn {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .cyber-title {
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+    -webkit-text-stroke: 0.8px #00e5ff;
+  }
+
+  .cyber-subtitle {
+    font-size: 0.65rem;
+    margin-top: 1px;
+  }
+
+  /* 2. Сетка из 5 карточек — ровно по высоте контента, без пустоты внизу */
+  .dossier-grid {
+    flex: none;
+    margin: auto 0; /* Центрирует ряд карточек по вертикали */
+    gap: 8px;
+    align-items: stretch; /* Все 5 карточек одинаковой высоты */
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .dossier-card {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    padding: 10px 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+
+  .dossier-card:hover {
+    transform: none;
+  }
+
+  .dossier-id {
+    font-size: 0.55rem;
+    margin-bottom: 3px;
+  }
+
+  /* Портрет персонажа */
+  .dossier-image-container {
+    height: 110px;
+    margin-bottom: 8px;
+  }
+
+  .dossier-image-container::before {
+    display: flex;
+    width: 16px;
+    font-size: 0.35rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .dossier-image-container::after {
+    width: 5px;
+  }
+
+  /* Имя, класс и статы */
+  .dossier-name {
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .dossier-class {
+    font-size: 0.55rem;
+    line-height: 1.15;
+    min-height: auto;
+    margin-bottom: 4px;
+  }
+
+  .dossier-desc-text {
+    display: block;
+    font-size: 0.6rem;
+    line-height: 1.25;
+    height: auto;
+    margin: 0 0 10px 0;
+    overflow: visible;
+  }
+
+  .dossier-stats {
+    gap: 5px;
+    margin-top: auto;
+  }
+
+  .stat-row {
+    font-size: 0.55rem;
+    gap: 5px;
+  }
+
+  .stat-label {
+    width: 22px;
+  }
+
+  .stat-bar {
+    height: 4px;
+  }
+
+  /* Всплывающая способность */
+  .ability-overlay {
+    padding: 6px;
+  }
+
+  .ability-icon {
+    font-size: 1rem;
+    margin-bottom: 2px;
+  }
+
+  .ability-name {
+    font-size: 0.65rem;
+    margin-bottom: 3px;
+  }
+
+  .ability-desc {
+    font-size: 0.55rem;
+    line-height: 1.15;
+  }
+
+  /* 3. Кнопка подтверждения снизу */
+  .role-action-panel {
+    margin-top: 6px;
+  }
+
+  .cyber-confirm-btn {
+    padding: 10px 22px 5px 22px;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+  }
+}
