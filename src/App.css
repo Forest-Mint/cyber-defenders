@@ -3,6 +3,7 @@ body, html {
   padding: 0;
   background-color: #0d0d0d; /* Задаем цвет фона на всю страницу */
 }
+
 .rotate-device-overlay {
   display: none;
 }

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { FaUserAlt, FaCog } from 'react-icons/fa';
+import { FaUserAlt, FaCog, FaExpand } from 'react-icons/fa';
 import './MainMenu.css';
 
-function MainMenu({ onGoToRoleSelect }) {
+function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
   const [activeModal, setActiveModal] = useState(null); // 'profile', 'settings', 'edit', 'rules' или null
   const [selectedMode, setSelectedMode] = useState(null);
 
@@ -47,6 +47,15 @@ function MainMenu({ onGoToRoleSelect }) {
       
       {/* Верхняя панель с иконками */}
       <div className="top-nav">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onToggleFullscreen}
+          title="На весь экран"
+          aria-label="На весь экран"
+        >
+          <FaExpand />
+        </button>
         <button className="icon-btn" onClick={() => setActiveModal('profile')}>
           <FaUserAlt />
         </button>
@@ -57,7 +66,7 @@ function MainMenu({ onGoToRoleSelect }) {
 
       {/* Центральная часть */}
       <div className="main-content">
-      <div className="title-group">
+        <div className="title-group">
           <h1 className="game-title">КИБЕРЗАЩИТНИКИ</h1>
           {/* Слогану добавлен data-text для глитч-эффекта */}
           <p 
@@ -120,13 +129,13 @@ function MainMenu({ onGoToRoleSelect }) {
         </div>
       </div>
 
-{/* ================= МОДАЛЬНЫЕ ОКНА ================= */}
-{activeModal && (
+      {/* ================= МОДАЛЬНЫЕ ОКНА ================= */}
+      {activeModal && (
         <div className="modal-overlay" onClick={handleCloseModal}>
           
           {/* Окно Профиля */}
           {activeModal === 'profile' && (
-            <>  {/* Заменили div wrapper на пустые скобки */}
+            <>
               <div className="cyber-modal profile-panel">
                 <div className="holo-accent top-left"></div>
                 <h2 className="modal-title blue-outline">ПРОФИЛЬ</h2>
@@ -165,8 +174,8 @@ function MainMenu({ onGoToRoleSelect }) {
                 </div>
               </div>
             </>
-            
           )}
+
           {/* Окно Настроек */}
           {activeModal === 'settings' && (
             <>

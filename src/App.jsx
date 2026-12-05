@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import LoadingScreen from './components/LoadingScreen';
 import MainMenu from './components/MainMenu';
 import RoleSelect from './components/RoleSelect';
@@ -31,6 +31,19 @@ function App() {
     setSelectedMode(null);
     setCurrentScreen('menu');
   };
+  
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        const target = document.querySelector('.app-container') || document.documentElement;
+        await target.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (err) {
+      console.log('Fullscreen не поддерживается или заблокирован:', err);
+    }
+  }, []);
 
   return (
     <div className="app-container">
@@ -48,7 +61,10 @@ function App() {
       )}
       
       {currentScreen === 'menu' && (
-        <MainMenu onGoToRoleSelect={handleStartGame} />
+        <MainMenu
+          onGoToRoleSelect={handleStartGame}
+          onToggleFullscreen={toggleFullscreen}
+        />
       )}
 
       {/* Экран выбора роли с настроенными переходами */}
