@@ -1013,8 +1013,7 @@
   .player-hand-container {
     width: 380px;
     height: 92px;
-    /* Подвигаем веер ближе к центру и делаем карты чуть крупнее */
-    transform: translateX(10px) scale(0.54);
+    transform: translateX(-28px) scale(0.52);
     transform-origin: bottom right;
   }
 

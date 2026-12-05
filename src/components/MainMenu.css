@@ -739,14 +739,14 @@
   /* Иконки профиля и настроек */
   .top-nav {
     top: 8px;
-    right: 12px;
-    gap: 8px;
+    right: 14px;
+    gap: 10px;
   }
 
   .icon-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 0.85rem;
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
   }
 
   /* Боковые декорации */
