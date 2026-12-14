@@ -1,75 +1,85 @@
 import React, { useState } from 'react';
+import { FaLock } from 'react-icons/fa';
 import './RoleSelect.css';
 
 export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLobby }) {
-    const [selectedRole, setSelectedRole] = useState(null);
-    const [isReady, setIsReady] = useState(false);
+  const [selectedRole, setSelectedRole] = useState(null);
+  const [isReady, setIsReady] = useState(false);
 
-  // Возвращаем классы и описания, а статы переводим в ресурсы!
   const roles = [
     {
       id: 'programmer',
+      sysId: '2718',
       name: 'ПРОГРАММИСТ',
       class: 'НЕТРАННЕР',
       color: '#ffcc00',
       desc: 'Элитный хакер',
-      stats: { TIME: 33, MONEY: 33, DATA: 100 }, // Бонус +2 Данных
+      stats: { TIME: 33, MONEY: 33, DATA: 100 },
       abilityName: 'Скан сети',
       abilityDesc: 'Подсматривает следующую карту Угрозы до начала раунда',
-      img: './assets/programmer.png'
+      img: './assets/programmer.png',
+      locked: false
     },
     {
       id: 'businessman',
+      sysId: '3981',
       name: 'БИЗНЕСМЕН',
       class: 'КОРПОРАТ / АНАЛИТИК',
       color: '#ff0055',
       desc: 'Управляет ресурсами и данными',
-      stats: { TIME: 33, MONEY: 100, DATA: 33 }, // Бонус +2 Денег
+      stats: { TIME: 33, MONEY: 100, DATA: 33 },
       abilityName: 'Инвестиция',
       abilityDesc: 'Скидывает 1 ресурс "Деньги", чтобы взять 2 новые карты Защиты',
-      img: './assets/businessman.png'
+      img: './assets/businessman.png',
+      locked: false
     },
     {
       id: 'parent',
+      sysId: '8979',
       name: 'РОДИТЕЛЬ',
       class: 'ТЯЖЕЛЫЙ ФАЕРВОЛ',
       color: '#b500ff',
       desc: 'Максимальный уровень контроля',
-      stats: { TIME: 66, MONEY: 66, DATA: 33 }, // Бонус +1 Деньги, +1 Время
+      stats: { TIME: 66, MONEY: 66, DATA: 33 },
       abilityName: 'Родительский контроль',
       abilityDesc: 'В коопе может один раз отбить Угрозу, направленную на другого',
-      img: './assets/parent.png'
+      img: './assets/parent.png',
+      locked: true,
+      lockReason: 'ТОЛЬКО В КООПЕ'
     },
     {
       id: 'teacher',
+      sysId: '9454',
       name: 'УЧИТЕЛЬ',
       class: 'СИСТЕМНЫЙ АРХИТЕКТОР',
       color: '#00e5ff',
       desc: 'Аналитический склад ума',
-      stats: { TIME: 33, MONEY: 66, DATA: 66 }, // Бонус +1 Деньги, +1 Данные
+      stats: { TIME: 33, MONEY: 66, DATA: 66 },
       abilityName: 'Эксперт',
       abilityDesc: 'При решении задачи «Вопросы и задания» получает х2 очки',
-      img: './assets/teacher.png'
+      img: './assets/teacher.png',
+      locked: false
     },
     {
       id: 'schoolboy',
+      sysId: '8599',
       name: 'ШКОЛЬНИК',
       class: 'АГЕНТ ПРОНИКНОВЕНИЯ',
       color: '#00ff88',
       desc: 'Высокая скорость адаптации',
-      stats: { TIME: 100, MONEY: 33, DATA: 33 }, // Бонус +2 Времени
+      stats: { TIME: 100, MONEY: 33, DATA: 33 },
       abilityName: 'Продление дедлайна',
       abilityDesc: 'В соревновательных режимах получает доп. 10 секунд на раздумья',
-      img: './assets/schoolboy.png'
+      img: './assets/schoolboy.png',
+      locked: true,
+      lockReason: 'ТОЛЬКО В ГОНКЕ'
     }
   ];
 
   const handleConfirm = () => {
     if (selectedMode === 'training') {
-      // Одиночный протокол: мгновенная инициализация игрового поля
       if (onStartGame) onStartGame(selectedRole);
     } else {
-      // Сетевая игра: блокируем кнопку и переходим в лобби
       setIsReady(true);
       if (onJoinLobby) onJoinLobby(selectedRole);
     }
@@ -91,17 +101,26 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
       {/* Сетка досье */}
       <div className="dossier-grid">
         {roles.map((role) => (
-          <div 
+          <div
             key={role.id}
-            className={`dossier-card ${selectedRole === role.id ? 'active' : ''} ${isReady && selectedRole !== role.id ? 'disabled' : ''}`}
-            onClick={() => !isReady && setSelectedRole(role.id)}
+            className={`dossier-card ${selectedRole === role.id ? 'active' : ''} ${role.locked ? 'locked' : ''} ${isReady && selectedRole !== role.id ? 'disabled' : ''}`}
+            onClick={() => !isReady && !role.locked && setSelectedRole(role.id)}
             style={{ '--role-color': role.color }}
           >
-            <div className="dossier-id">SYS.ID // {Math.floor(Math.random() * 9000) + 1000}</div>
-            
+            <div className="dossier-id">
+              {role.locked ? (
+                <span className="dossier-lock-tag"><FaLock /> {role.lockReason}</span>
+              ) : (
+                `SYS.ID // ${role.sysId}`
+              )}
+            </div>
+
             <div className="dossier-image-container">
-              {<img src={role.img} alt={role.name} className="dossier-img" />}
-              {/* Скрытый блок способности, появляющийся при наведении */}
+              <img src={role.img} alt={role.name} className="dossier-img" />
+              {role.locked && (
+                <div className="role-locked-ribbon">OFFLINE</div>
+              )}
+              {/* Блок способности работает при наведении даже на заблокированных ролях */}
               <div className="ability-overlay">
                 <span className="ability-icon">⚡</span>
                 <span className="ability-name">{role.abilityName}</span>
@@ -113,8 +132,7 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
               <h3 className="dossier-name">{role.name}</h3>
               <p className="dossier-class">КЛАСС: <span>{role.class}</span></p>
               <p className="dossier-desc-text">{role.desc}</p>
-              
-              {/* Новые шкалы ресурсов */}
+
               <div className="dossier-stats">
                 <div className="stat-row">
                   <span className="stat-label">TME</span>
@@ -136,7 +154,7 @@ export default function RoleSelect({ selectedMode, onBack, onStartGame, onJoinLo
 
       {/* Панель подтверждения */}
       <div className="role-action-panel">
-        <button 
+        <button
           className="cyber-confirm-btn"
           onClick={handleConfirm}
           disabled={!selectedRole || isReady}

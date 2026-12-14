@@ -730,6 +730,117 @@
   clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
 }
 .save-btn:hover { background: #fff; box-shadow: 0 0 25px rgba(0, 229, 255, 0.8); }
+
+/* ================= ЗАБЛОКИРОВАННЫЕ ОНЛАЙН-РЕЖИМЫ ================= */
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mode-wrapper.locked .mode-btn {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #2a2a35;
+  border-left-color: #555;
+  color: #777;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(15, 15, 22, 0.9),
+      rgba(15, 15, 22, 0.9) 8px,
+      rgba(181, 0, 255, 0.06) 8px,
+      rgba(181, 0, 255, 0.06) 16px
+    );
+}
+
+/* Отключаем эффект «оживания» при наведении, но оставляем всплывающую подсказку */
+.mode-wrapper.locked:hover .mode-btn {
+  border-color: #444;
+  color: #888;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(18, 18, 28, 0.95),
+      rgba(18, 18, 28, 0.95) 8px,
+      rgba(181, 0, 255, 0.1) 8px,
+      rgba(181, 0, 255, 0.1) 16px
+    );
+}
+
+.mode-wrapper.locked:hover .mode-btn::before {
+  left: -150%;
+}
+
+.mode-wrapper.locked .cyber-tech-line {
+  background: #555;
+  opacity: 0.5;
+}
+
+.mode-wrapper.locked:hover .cyber-tech-line {
+  width: 20%;
+  box-shadow: none;
+}
+
+.mode-wrapper.locked .cyber-mode-num {
+  color: #b500ff;
+  opacity: 0.7;
+}
+
+.mode-wrapper.locked .cyber-tech-dots {
+  opacity: 0.2;
+}
+
+.mode-lock-icon {
+  font-size: 0.95rem;
+  color: #b500ff;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.tooltip-lock-note {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(181, 0, 255, 0.5);
+  color: #ffcc00;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+
+/* ================= ЗАГЛУШКА ТАБЛИЦЫ ЛИДЕРОВ ================= */
+.offline-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.offline-icon {
+  font-size: 2.6rem;
+  color: #b500ff;
+  filter: drop-shadow(0 0 12px rgba(181, 0, 255, 0.7));
+}
+
+.offline-code {
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  color: #ffcc00;
+  padding: 4px 12px;
+  border: 1px dashed rgba(255, 204, 0, 0.5);
+  background: rgba(255, 204, 0, 0.06);
+}
+
+.offline-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #ccc;
+  max-width: 460px;
+}
 /* ================= МОБИЛЬНЫЙ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ ================= */
 @media screen and (max-height: 500px) and (orientation: landscape) {
   .main-content {
@@ -975,5 +1086,28 @@
     padding: 9px;
     font-size: 0.85rem;
     margin-top: 4px;
+  }
+
+  .mode-lock-icon {
+    font-size: 0.72rem;
+  }
+
+  .offline-box {
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  .offline-icon {
+    font-size: 1.6rem;
+  }
+
+  .offline-code {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+
+  .offline-desc {
+    font-size: 0.78rem;
+    line-height: 1.35;
   }
 }

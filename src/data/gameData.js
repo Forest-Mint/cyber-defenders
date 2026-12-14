@@ -267,3 +267,11 @@ export const THREATS_DB = [
     }
     return copy;
   }
+  // СТАРТОВЫЕ РЕСУРСЫ ПЕРСОНАЖЕЙ (база 1/1/1 + бонусы роли)
+export const ROLE_RESOURCES = {
+  programmer: { time: 1, money: 1, data: 3 },
+  businessman: { time: 1, money: 3, data: 1 },
+  parent: { time: 2, money: 2, data: 1 },
+  teacher: { time: 1, money: 2, data: 2 },
+  schoolboy: { time: 3, money: 1, data: 1 }
+};

@@ -1128,6 +1128,76 @@
   transform: translateY(-2px);
 }
 
+/* ================= ПАНЕЛЬ РЕСУРСОВ В HUD (TME / MNY / DAT) ================= */
+.resources-hud-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.res-chip {
+  font-family: 'Courier New', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  color: #9aa5b1;
+  background: rgba(5, 8, 16, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  padding: 2px 8px;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+.res-chip b {
+  margin-left: 4px;
+  font-size: 0.82rem;
+}
+
+.res-time b { color: #00ff88; }
+.res-money b { color: #ff3b7f; }
+.res-data b { color: #ffcc00; }
+
+/* Интерактивность кнопок ресурсов */
+.res-chip {
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.res-chip:hover:not(:disabled) {
+  background: rgba(0, 229, 255, 0.14);
+  border-color: #00e5ff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+}
+
+.res-chip:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Подсветка расшифрованной карты после клика по DAT */
+.defense-card.hint-ideal .def-card-inner {
+  border-color: #00ff9d;
+  box-shadow: 0 0 22px rgba(0, 255, 157, 0.75), inset 0 0 14px rgba(0, 255, 157, 0.25);
+}
+
+.defense-card.hint-partial .def-card-inner {
+  border-color: #ffcc00;
+  box-shadow: 0 0 22px rgba(255, 204, 0, 0.75), inset 0 0 14px rgba(255, 204, 0, 0.25);
+}
+
+/* ================= РАСШИРЕННЫЙ ВЕЕР (5-6 КАРТ ПОСЛЕ «ИНВЕСТИЦИИ») ================= */
+.player-hand-container.hand-expanded .card-pos-1 { left: -60px; transform: rotate(-12deg) translateY(14px); z-index: 1; }
+.player-hand-container.hand-expanded .card-pos-2 { left: 0px;   transform: rotate(-7deg)  translateY(6px);  z-index: 2; }
+.player-hand-container.hand-expanded .card-pos-3 { left: 60px;  transform: rotate(-2deg)  translateY(0px);  z-index: 3; }
+.player-hand-container.hand-expanded .card-pos-4 { left: 120px; transform: rotate(3deg)   translateY(0px);  z-index: 4; }
+.player-hand-container.hand-expanded .card-pos-5 { left: 180px; transform: rotate(8deg)   translateY(6px);  z-index: 5; }
+.player-hand-container.hand-expanded .card-pos-6 { left: 240px; transform: rotate(13deg)  translateY(14px); z-index: 6; }
+
+.player-hand-container.hand-expanded .defense-card:hover {
+  transform: translateY(-45px) scale(1.15) rotate(0deg);
+  z-index: 50;
+}
+
 /* ================= МОБИЛЬНЫЙ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ ================= */
 @media screen and (max-height: 500px) and (orientation: landscape) {
   .game-board-layout {
@@ -1435,4 +1505,25 @@
     padding: 8px 16px;
     font-size: 0.78rem;
   }
+
+  .resources-hud-bar {
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .res-chip {
+    font-size: 0.55rem;
+    padding: 1px 5px;
+  }
+
+  .res-chip b {
+    font-size: 0.62rem;
+  }
+
+  .player-hand-container.hand-expanded .card-pos-1 { left: -35px; transform: rotate(-10deg) translateY(8px); }
+  .player-hand-container.hand-expanded .card-pos-2 { left: 12px;  transform: rotate(-6deg)  translateY(4px); }
+  .player-hand-container.hand-expanded .card-pos-3 { left: 59px;  transform: rotate(-2deg)  translateY(0px); }
+  .player-hand-container.hand-expanded .card-pos-4 { left: 106px; transform: rotate(2deg)   translateY(0px); }
+  .player-hand-container.hand-expanded .card-pos-5 { left: 153px; transform: rotate(6deg)   translateY(4px); }
+  .player-hand-container.hand-expanded .card-pos-6 { left: 200px; transform: rotate(10deg)  translateY(8px); }
 }

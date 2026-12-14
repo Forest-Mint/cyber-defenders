@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { THREATS_DB, DEFENSE_DB, QUESTIONS_DB, shuffleArray } from '../data/gameData';
+import { THREATS_DB, DEFENSE_DB, QUESTIONS_DB, ROLE_RESOURCES, shuffleArray } from '../data/gameData';
 import './GameBoard.css';
 
 const TOTAL_ROUNDS = 6;
 const MAX_HEALTH = 10;
 const ROUND_TIME = 60;
+const RESOURCE_LABELS = { time: 'TME', money: 'MNY', data: 'DAT' };
 
 export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const roleKey = playerRole.toLowerCase();
@@ -13,6 +14,8 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const [round, setRound] = useState(1);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_TIME);
+  const getInitialResources = () => ({ ...(ROLE_RESOURCES[roleKey] || { time: 1, money: 1, data: 1 }) });
+  const [resources, setResources] = useState(getInitialResources);
 
   // Очередь из 6 уникальных угроз на всю партию
   const [threatQueue, setThreatQueue] = useState(() => shuffleArray(THREATS_DB).slice(0, TOTAL_ROUNDS));
@@ -21,6 +24,9 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   // Рука игрока (4 уникальные карты) и стопка сброса
   const [hand, setHand] = useState(() => shuffleArray(DEFENSE_DB).slice(0, 4));
   const [discardPile, setDiscardPile] = useState([]);
+
+  // Подсветка карты после клика по DAT (дешифровка)
+  const [hintInfo, setHintInfo] = useState(null); // { id: string, level: 'ideal' | 'partial' } | null
 
   // Викторина «Спасательный круг»
   const [usedQuestionIds, setUsedQuestionIds] = useState([]);
@@ -39,8 +45,28 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const currentThreat = threatQueue[round - 1] || THREATS_DB[0];
   const isActionLocked = threatStatus !== 'revealed' || Boolean(activeQuiz) || Boolean(feedback) || Boolean(gameOver);
 
+  // Начисление +1 ресурса ('random' | 'lowest' | 'time' | 'money' | 'data')
+  const grantResource = (mode = 'random') => {
+    let key = mode;
+    if (mode === 'random') {
+      const keys = ['time', 'money', 'data'];
+      key = keys[Math.floor(Math.random() * keys.length)];
+    } else if (mode === 'lowest') {
+      const entries = [
+        { k: 'time', v: resources.time },
+        { k: 'money', v: resources.money },
+        { k: 'data', v: resources.data }
+      ];
+      entries.sort((a, b) => a.v - b.v);
+      key = entries[0].k;
+    }
+    setResources((prev) => ({ ...prev, [key]: prev[key] + 1 }));
+    return RESOURCE_LABELS[key];
+  };
+
   // Переход к следующему раунду или завершение игры
   const advanceRound = useCallback((nextHealth) => {
+    setHintInfo(null);
     if (nextHealth <= 0) {
       setGameOver('defeat');
       return;
@@ -106,6 +132,9 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     setDiscardPile((prev) => [...prev, playedCard]);
     setHand((prevHand) => {
       const remaining = prevHand.filter((c) => c.id !== playedCard.id);
+      if (remaining.length >= 4) {
+        return remaining;
+      }
       const remainingIds = new Set(remaining.map((c) => c.id));
       const pool = DEFENSE_DB.filter((c) => !remainingIds.has(c.id) && c.id !== playedCard.id);
       const nextCard = pool[Math.floor(Math.random() * pool.length)] || DEFENSE_DB[0];
@@ -117,13 +146,19 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const handlePlayCard = (card) => {
     if (isActionLocked) return;
 
+    setHintInfo(null);
     replaceCardInHand(card);
 
     if (card.id === currentThreat.ideal) {
+      const gained = grantResource('random');
       setScore((s) => s + 100);
       setStats((s) => ({ ...s, ideal: s.ideal + 1 }));
       showFeedbackAndContinue(
-        { type: 'ideal', title: 'ИДЕАЛЬНАЯ ЗАЩИТА // +100', text: currentThreat.idealText },
+        {
+          type: 'ideal',
+          title: `ИДЕАЛЬНАЯ ЗАЩИТА // +100 • +1 ${gained}`,
+          text: currentThreat.idealText
+        },
         health,
         true
       );
@@ -177,13 +212,14 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
       setQuizAnswerIdx(null);
 
       if (isCorrect) {
+        const gained = grantResource('data');
         setDoubleQuizActive(false);
         setScore((s) => s + reward);
         setStats((s) => ({ ...s, quiz: s.quiz + 1 }));
         showFeedbackAndContinue(
           {
             type: 'ideal',
-            title: `ЗАДАЧА РЕШЕНА // +${reward}`,
+            title: `ЗАДАЧА РЕШЕНА // +${reward} • +1 ${gained}`,
             text: 'Угроза нейтрализована за счёт знаний кибербезопасности!'
           },
           health,
@@ -206,41 +242,122 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     }, 1000);
   };
 
-  // 3. СБРОС РЕСУРСА (-1 HP, полная замена 4 карт в руке)
+  // 3. КЛИКАБЕЛЬНЫЕ БОНУСЫ РЕСУРСОВ (TME / MNY / DAT)
+  const handleUseResource = (type) => {
+    if (isActionLocked || resources[type] < 1) return;
+
+    if (type === 'time') {
+      setResources((prev) => ({ ...prev, time: prev.time - 1 }));
+      setTimeLeft((t) => t + 20);
+      showFeedbackAndContinue(
+        { type: 'info', title: 'БОНУС ВРЕМЕНИ // -1 TME', text: 'К таймеру текущего раунда добавлено +20 секунд.' },
+        health,
+        false
+      );
+    } else if (type === 'money') {
+      if (health >= MAX_HEALTH) {
+        showFeedbackAndContinue(
+          { type: 'info', title: 'ЗДОРОВЬЕ НА МАКСИМУМЕ', text: 'Ремонт не требуется — ресурс MNY сохранён.' },
+          health,
+          false
+        );
+        return;
+      }
+      const nextHealth = Math.min(MAX_HEALTH, health + 1);
+      setResources((prev) => ({ ...prev, money: prev.money - 1 }));
+      setHealth(nextHealth);
+      showFeedbackAndContinue(
+        { type: 'ideal', title: 'ЭКСТРЕННЫЙ РЕМОНТ // -1 MNY', text: 'Восстановлено +1 HP без пропуска раунда.' },
+        nextHealth,
+        false
+      );
+    } else if (type === 'data') {
+      if (hintInfo) {
+        showFeedbackAndContinue(
+          { type: 'info', title: 'ДЕШИФРОВКА АКТИВНА', text: 'Подходящая карта в руке уже подсвечена.' },
+          health,
+          false
+        );
+        return;
+      }
+      setResources((prev) => ({ ...prev, data: prev.data - 1 }));
+      const idealInHand = hand.find((c) => c.id === currentThreat.ideal);
+      const partialInHand = hand.find((c) => c.id === currentThreat.partial);
+
+      if (idealInHand) {
+        setHintInfo({ id: idealInHand.id, level: 'ideal' });
+        showFeedbackAndContinue(
+          { type: 'ideal', title: 'ДЕШИФРОВКА // -1 DAT', text: `Найдена идеальная защита: «${idealInHand.title}»!` },
+          health,
+          false
+        );
+      } else if (partialInHand) {
+        setHintInfo({ id: partialInHand.id, level: 'partial' });
+        showFeedbackAndContinue(
+          { type: 'partial', title: 'ДЕШИФРОВКА // -1 DAT', text: `Идеальной карты нет, но подойдёт «${partialInHand.title}» (+50).` },
+          health,
+          false
+        );
+      } else {
+        showFeedbackAndContinue(
+          { type: 'error', title: 'ДЕШИФРОВКА // -1 DAT', text: 'В руке нет подходящей карты. Используйте «Сброс ресурса» или «Задачу».' },
+          health,
+          false
+        );
+      }
+    }
+  };
+
+  // 4. СБРОС РЕСУРСА (тратит 1 ед. самого многочисленного ресурса и обновляет руку)
   const handleResetHand = () => {
     if (isActionLocked) return;
-    if (health <= 1) {
+
+    const entries = [
+      { key: 'time', label: 'TME', val: resources.time },
+      { key: 'money', label: 'MNY', val: resources.money },
+      { key: 'data', label: 'DAT', val: resources.data }
+    ];
+    entries.sort((a, b) => b.val - a.val);
+    const chosen = entries[0];
+
+    if (chosen.val < 1) {
       showFeedbackAndContinue(
-        { type: 'error', title: 'НЕДОСТАТОЧНО HP', text: 'Слишком низкое здоровье для сброса ресурса.' },
+        { type: 'error', title: 'НЕТ РЕСУРСОВ', text: 'Запас TME, MNY и DAT исчерпан — сброс невозможен.' },
         health,
         false
       );
       return;
     }
-    const nextHealth = health - 1;
-    setHealth(nextHealth);
+
+    setResources((prev) => ({ ...prev, [chosen.key]: prev[chosen.key] - 1 }));
+    setHintInfo(null);
     setDiscardPile((prev) => [...prev, ...hand]);
     setHand(shuffleArray(DEFENSE_DB).slice(0, 4));
     showFeedbackAndContinue(
-      { type: 'info', title: 'РУКА ОБНОВЛЕНА // -1 HP', text: 'Загружены 4 новые карты защиты.' },
-      nextHealth,
+      { type: 'info', title: `СБРОС РЕСУРСА // -1 ${chosen.label}`, text: 'В руку загружены 4 новые карты Защиты.' },
+      health,
       false
     );
   };
 
-  // 4. ПАС / РЕМОНТ (+1 HP, пропуск раунда)
+  // 5. ПАС / РЕМОНТ (+1 HP и +1 наименьший ресурс, пропуск раунда)
   const handlePassRepair = () => {
     if (isActionLocked) return;
     const nextHealth = Math.min(MAX_HEALTH, health + 1);
+    const gained = grantResource('lowest');
     setHealth(nextHealth);
     showFeedbackAndContinue(
-      { type: 'info', title: 'РЕМОНТ СИСТЕМЫ // +1 HP', text: 'Вы пропустили раунд и восстановили целостность.' },
+      {
+        type: 'info',
+        title: `РЕМОНТ СИСТЕМЫ // +1 HP • +1 ${gained}`,
+        text: 'Вы пропустили раунд, восстановили целостность и пополнили ресурсы.'
+      },
       nextHealth,
       true
     );
   };
 
-  // 5. УНИКАЛЬНЫЙ НАВЫК ПЕРСОНАЖА (1 раз за партию)
+  // 6. УНИКАЛЬНЫЙ НАВЫК ПЕРСОНАЖА (1 раз за партию)
   const handleUseSkill = () => {
     if (isActionLocked || skillUsed) return;
     setSkillUsed(true);
@@ -259,11 +376,30 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
         false
       );
     } else if (roleKey.includes('business') || roleKey.includes('бизнес')) {
-      const idealCard = DEFENSE_DB.find((c) => c.id === currentThreat.ideal);
-      const others = shuffleArray(DEFENSE_DB.filter((c) => c.id !== idealCard.id)).slice(0, 3);
-      setHand(shuffleArray([idealCard, ...others]));
+      if (resources.money < 1) {
+        setSkillUsed(false);
+        showFeedbackAndContinue(
+          { type: 'error', title: 'НЕТ РЕСУРСА MNY', text: 'Недостаточно ресурса «Деньги» для инвестиции.' },
+          health,
+          false
+        );
+        return;
+      }
+
+      setResources((prev) => ({ ...prev, money: prev.money - 1 }));
+      setHand((prevHand) => {
+        const currentIds = new Set(prevHand.map((c) => c.id));
+        const pool = shuffleArray(DEFENSE_DB.filter((c) => !currentIds.has(c.id)));
+        const extraCards = pool.slice(0, 2);
+        return [...prevHand, ...extraCards];
+      });
+
       showFeedbackAndContinue(
-        { type: 'ideal', title: 'НАВЫК: ИНВЕСТИЦИЯ', text: 'В вашу руку доставлена идеальная карта защиты!' },
+        {
+          type: 'ideal',
+          title: 'НАВЫК: ИНВЕСТИЦИЯ // -1 MNY',
+          text: 'В вашу руку добавлены 2 новые карты Защиты!'
+        },
         health,
         false
       );
@@ -300,6 +436,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     setThreatQueue(shuffleArray(THREATS_DB).slice(0, TOTAL_ROUNDS));
     setHand(shuffleArray(DEFENSE_DB).slice(0, 4));
     setDiscardPile([]);
+    setHintInfo(null);
     setUsedQuestionIds([]);
     setActiveQuiz(null);
     setFeedback(null);
@@ -308,11 +445,14 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     setStats({ ideal: 0, partial: 0, quiz: 0, errors: 0 });
     setGameOver(null);
     setThreatStatus('scan');
+    setResources(getInitialResources());
   };
 
   const healthPercent = (health / MAX_HEALTH) * 100;
+  const totalResources = resources.time + resources.money + resources.data;
   const healthBonus = gameOver === 'victory' ? health * 20 : 0;
-  const totalScore = score + healthBonus;
+  const resourcesBonus = gameOver === 'victory' ? totalResources * 20 : 0;
+  const totalScore = score + healthBonus + resourcesBonus;
   const lastDiscarded = discardPile[discardPile.length - 1];
 
   return (
@@ -342,6 +482,37 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
                   <div key={i} className={`tech-health-block ${i < health ? 'filled' : 'empty'}`}></div>
                 ))}
               </div>
+            </div>
+
+            {/* Кликабельные бонусы ресурсов */}
+            <div className="resources-hud-bar">
+              <button
+                type="button"
+                className="res-chip res-time"
+                onClick={() => handleUseResource('time')}
+                disabled={isActionLocked || resources.time < 1}
+                title="Потратить 1 TME: +20 сек к таймеру раунда"
+              >
+                TME <b>{resources.time}</b>
+              </button>
+              <button
+                type="button"
+                className="res-chip res-money"
+                onClick={() => handleUseResource('money')}
+                disabled={isActionLocked || resources.money < 1}
+                title="Потратить 1 MNY: +1 HP без пропуска хода"
+              >
+                MNY <b>{resources.money}</b>
+              </button>
+              <button
+                type="button"
+                className="res-chip res-data"
+                onClick={() => handleUseResource('data')}
+                disabled={isActionLocked || resources.data < 1}
+                title="Потратить 1 DAT: подсветить подходящую карту в руке"
+              >
+                DAT <b>{resources.data}</b>
+              </button>
             </div>
           </div>
         </div>
@@ -456,10 +627,20 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
       {/* ================= 3. НИЖНИЙ БЛОК (РУКА ИГРОКА) ================= */}
       <footer className="hud-footer">
         <div className="action-panel">
-          <button className="cyber-action-btn" onClick={handleResetHand} disabled={isActionLocked}>
+          <button
+            className="cyber-action-btn"
+            onClick={handleResetHand}
+            disabled={isActionLocked || totalResources < 1}
+            title="Потратить 1 ресурс и обновить 4 карты в руке"
+          >
             <span className="btn-glitch-text">СБРОС РЕСУРСА</span>
           </button>
-          <button className="cyber-action-btn" onClick={handlePassRepair} disabled={isActionLocked}>
+          <button
+            className="cyber-action-btn"
+            onClick={handlePassRepair}
+            disabled={isActionLocked}
+            title="Пропустить раунд: +1 HP и +1 ресурс"
+          >
             <span className="btn-glitch-text">ПАС / РЕМОНТ</span>
           </button>
 
@@ -476,11 +657,11 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
           </button>
         </div>
 
-        <div className="player-hand-container">
+        <div className={`player-hand-container ${hand.length > 4 ? 'hand-expanded' : ''}`}>
           {hand.map((card, index) => (
             <div
               key={card.id}
-              className={`defense-card card-pos-${index + 1}`}
+              className={`defense-card card-pos-${index + 1} ${hintInfo?.id === card.id ? `hint-${hintInfo.level}` : ''}`}
               onClick={() => handlePlayCard(card)}
             >
               <div className="def-card-inner">
@@ -508,8 +689,8 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
         </div>
       )}
 
-     {/* ================= ПАНЕЛЬ «СПАСАТЕЛЬНЫЙ КРУГ» ПОВЕРХ КНОПКИ ЗАДАЧИ ================= */}
-     {activeQuiz && (
+      {/* ================= ПАНЕЛЬ «СПАСАТЕЛЬНЫЙ КРУГ» ПОВЕРХ КНОПКИ ЗАДАЧИ ================= */}
+      {activeQuiz && (
         <div className="quiz-overlay-right">
           <div className="quiz-modal">
             <div className="modal-holo-accent top-left"></div>
@@ -566,6 +747,10 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
               <div className="stat-row">
                 <span>Бонус за здоровье ({health} × 20)</span>
                 <span className="stat-val bonus">+{healthBonus}</span>
+              </div>
+              <div className="stat-row">
+                <span>Бонус за ресурсы ({totalResources} × 20)</span>
+                <span className="stat-val bonus">+{resourcesBonus}</span>
               </div>
               <div className="stat-row total">
                 <span>ИТОГОВЫЙ СЧЁТ</span>
