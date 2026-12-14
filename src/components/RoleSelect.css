@@ -597,7 +597,7 @@
     font-size: 0.45rem;
     padding: 1px 4px;
   }
-  
+
   .stat-row {
     font-size: 0.52rem;
     gap: 4px;
@@ -647,4 +647,52 @@
     left: 10px;
     font-size: 0.42rem;
   }
+
+  /* На ПК мобильная строка скрыта — там работают обычные hover-подсказки */
+.mobile-mode-info {
+  display: none;
+}
+
+@media (hover: none), screen and (max-height: 500px) and (orientation: landscape) {
+  /* На телефоне отключаем старые hover-тултипы, чтобы не перекрывали кнопки */
+  .mode-tooltip {
+    display: none !important;
+  }
+
+  .mobile-mode-info {
+    display: block;
+    width: 92%;
+    max-width: 620px;
+    margin: 6px auto 2px auto;
+    padding: 5px 10px;
+    background: rgba(5, 8, 16, 0.9);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    border-left: 3px solid #00e5ff;
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    line-height: 1.25;
+    color: #d8e2ec;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .mobile-mode-info.is-locked {
+    border-color: rgba(181, 0, 255, 0.5);
+    border-left-color: #ffcc00;
+  }
+
+  .mobile-mode-info-title {
+    color: #00e5ff;
+    font-weight: bold;
+  }
+
+  .mobile-mode-info.is-locked .mobile-mode-info-title {
+    color: #ffcc00;
+  }
+
+  .mobile-mode-info-lock {
+    color: #ffcc00;
+    font-weight: bold;
+  }
+}
 }

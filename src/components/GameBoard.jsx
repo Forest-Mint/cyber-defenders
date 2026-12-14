@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { THREATS_DB, DEFENSE_DB, QUESTIONS_DB, ROLE_RESOURCES, shuffleArray } from '../data/gameData';
+import { recordGameResult } from '../utils/profileStorage';
 import './GameBoard.css';
 
 const TOTAL_ROUNDS = 6;
@@ -25,8 +26,9 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const [hand, setHand] = useState(() => shuffleArray(DEFENSE_DB).slice(0, 4));
   const [discardPile, setDiscardPile] = useState([]);
 
-  // Подсветка карты после клика по DAT (дешифровка)
+  // Подсветка карты после клика по DAT (дешифровка) и выбор карты на телефоне (2-тап)
   const [hintInfo, setHintInfo] = useState(null); // { id: string, level: 'ideal' | 'partial' } | null
+  const [selectedCardId, setSelectedCardId] = useState(null);
 
   // Викторина «Спасательный круг»
   const [usedQuestionIds, setUsedQuestionIds] = useState([]);
@@ -34,16 +36,41 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const [quizAnswerIdx, setQuizAnswerIdx] = useState(null);
 
   // Уведомление результата хода и навыки
-  const [feedback, setFeedback] = useState(null); // { type: 'ideal'|'partial'|'error'|'info', title, text }
+  const [feedback, setFeedback] = useState(null);
   const [skillUsed, setSkillUsed] = useState(false);
   const [doubleQuizActive, setDoubleQuizActive] = useState(false);
 
-  // Статистика и статус партии
+  // Статистика, финал и награда за партию (XP + достижения)
   const [stats, setStats] = useState({ ideal: 0, partial: 0, quiz: 0, errors: 0 });
   const [gameOver, setGameOver] = useState(null); // null | 'victory' | 'defeat'
+  const [matchReward, setMatchReward] = useState(null);
+  const rewardRecordedRef = useRef(false);
 
   const currentThreat = threatQueue[round - 1] || THREATS_DB[0];
   const isActionLocked = threatStatus !== 'revealed' || Boolean(activeQuiz) || Boolean(feedback) || Boolean(gameOver);
+  const isMobileTwoTap = () => window.matchMedia('(hover: none), (max-height: 500px)').matches;
+
+  const healthPercent = (health / MAX_HEALTH) * 100;
+  const totalResources = resources.time + resources.money + resources.data;
+  const healthBonus = gameOver === 'victory' ? health * 20 : 0;
+  const resourcesBonus = gameOver === 'victory' ? totalResources * 20 : 0;
+  const totalScore = score + healthBonus + resourcesBonus;
+  const lastDiscarded = discardPile[discardPile.length - 1];
+
+  // Сохраняем результат партии, начисляем XP и открываем достижения (ровно 1 раз за игру)
+  useEffect(() => {
+    if (!gameOver || rewardRecordedRef.current) return;
+    rewardRecordedRef.current = true;
+
+    const reward = recordGameResult({
+      victory: gameOver === 'victory',
+      totalScore,
+      health,
+      totalResources,
+      stats
+    });
+    setMatchReward(reward);
+  }, [gameOver, totalScore, health, totalResources, stats]);
 
   // Начисление +1 ресурса ('random' | 'lowest' | 'time' | 'money' | 'data')
   const grantResource = (mode = 'random') => {
@@ -67,6 +94,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   // Переход к следующему раунду или завершение игры
   const advanceRound = useCallback((nextHealth) => {
     setHintInfo(null);
+    setSelectedCardId(null);
     if (nextHealth <= 0) {
       setGameOver('defeat');
       return;
@@ -103,7 +131,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     };
   }, [round, gameOver]);
 
-  // Таймер раунда (идёт только когда угроза открыта и нет паузы/викторины)
+  // Таймер раунда
   useEffect(() => {
     if (isActionLocked) return;
 
@@ -127,7 +155,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     return () => clearTimeout(timerId);
   }, [timeLeft, isActionLocked, health, showFeedbackAndContinue]);
 
-  // Вспомогательная функция: заменить сыгранную карту на новую уникальную
+  // Заменить сыгранную карту на новую уникальную
   const replaceCardInHand = (playedCard) => {
     setDiscardPile((prev) => [...prev, playedCard]);
     setHand((prevHand) => {
@@ -146,6 +174,12 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const handlePlayCard = (card) => {
     if (isActionLocked) return;
 
+    if (isMobileTwoTap() && selectedCardId !== card.id) {
+      setSelectedCardId(card.id);
+      return;
+    }
+
+    setSelectedCardId(null);
     setHintInfo(null);
     replaceCardInHand(card);
 
@@ -189,6 +223,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   // 2. СПАСАТЕЛЬНЫЙ КРУГ («ЗАДАЧА»)
   const handleOpenQuiz = () => {
     if (isActionLocked) return;
+    setSelectedCardId(null);
     let available = QUESTIONS_DB.filter((q) => !usedQuestionIds.includes(q.id));
     if (available.length === 0) {
       available = QUESTIONS_DB;
@@ -245,6 +280,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   // 3. КЛИКАБЕЛЬНЫЕ БОНУСЫ РЕСУРСОВ (TME / MNY / DAT)
   const handleUseResource = (type) => {
     if (isActionLocked || resources[type] < 1) return;
+    setSelectedCardId(null);
 
     if (type === 'time') {
       setResources((prev) => ({ ...prev, time: prev.time - 1 }));
@@ -308,9 +344,10 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     }
   };
 
-  // 4. СБРОС РЕСУРСА (тратит 1 ед. самого многочисленного ресурса и обновляет руку)
+  // 4. СБРОС РЕСУРСА
   const handleResetHand = () => {
     if (isActionLocked) return;
+    setSelectedCardId(null);
 
     const entries = [
       { key: 'time', label: 'TME', val: resources.time },
@@ -340,9 +377,10 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     );
   };
 
-  // 5. ПАС / РЕМОНТ (+1 HP и +1 наименьший ресурс, пропуск раунда)
+  // 5. ПАС / РЕМОНТ
   const handlePassRepair = () => {
     if (isActionLocked) return;
+    setSelectedCardId(null);
     const nextHealth = Math.min(MAX_HEALTH, health + 1);
     const gained = grantResource('lowest');
     setHealth(nextHealth);
@@ -357,9 +395,10 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     );
   };
 
-  // 6. УНИКАЛЬНЫЙ НАВЫК ПЕРСОНАЖА (1 раз за партию)
+  // 6. УНИКАЛЬНЫЙ НАВЫК ПЕРСОНАЖА
   const handleUseSkill = () => {
     if (isActionLocked || skillUsed) return;
+    setSelectedCardId(null);
     setSkillUsed(true);
 
     if (roleKey.includes('program') || roleKey.includes('програм')) {
@@ -429,6 +468,8 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
 
   // Рестарт партии
   const handleRestart = () => {
+    rewardRecordedRef.current = false;
+    setMatchReward(null);
     setHealth(MAX_HEALTH);
     setRound(1);
     setScore(0);
@@ -437,6 +478,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     setHand(shuffleArray(DEFENSE_DB).slice(0, 4));
     setDiscardPile([]);
     setHintInfo(null);
+    setSelectedCardId(null);
     setUsedQuestionIds([]);
     setActiveQuiz(null);
     setFeedback(null);
@@ -448,17 +490,10 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     setResources(getInitialResources());
   };
 
-  const healthPercent = (health / MAX_HEALTH) * 100;
-  const totalResources = resources.time + resources.money + resources.data;
-  const healthBonus = gameOver === 'victory' ? health * 20 : 0;
-  const resourcesBonus = gameOver === 'victory' ? totalResources * 20 : 0;
-  const totalScore = score + healthBonus + resourcesBonus;
-  const lastDiscarded = discardPile[discardPile.length - 1];
-
   return (
     <div className="game-board-layout">
       {/* ================= 1. ВЕРХНИЙ БЛОК (HUD) ================= */}
-      <header className="hud-header">
+      <header className="hud-header" onClick={() => setSelectedCardId(null)}>
         <div className="hud-top-left">
           <div className="player-avatar-box">
             <img
@@ -484,8 +519,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
               </div>
             </div>
 
-            {/* Кликабельные бонусы ресурсов */}
-            <div className="resources-hud-bar">
+            <div className="resources-hud-bar" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 className="res-chip res-time"
@@ -553,7 +587,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
       </header>
 
       {/* ================= 2. ЦЕНТРАЛЬНАЯ ЧАСТЬ (ПОЛЕ БОЯ) ================= */}
-      <main className="battlefield">
+      <main className="battlefield" onClick={() => setSelectedCardId(null)}>
         <div className="discard-pile">
           <div
             className="discard-bg"
@@ -611,7 +645,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
           </div>
         </div>
 
-        <div className="lifebuoy-container">
+        <div className="lifebuoy-container" onClick={(e) => e.stopPropagation()}>
           <button
             className="cyber-lifebuoy-btn"
             title="Спасательный круг: решить задачу"
@@ -661,7 +695,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
           {hand.map((card, index) => (
             <div
               key={card.id}
-              className={`defense-card card-pos-${index + 1} ${hintInfo?.id === card.id ? `hint-${hintInfo.level}` : ''}`}
+              className={`defense-card card-pos-${index + 1} ${hintInfo?.id === card.id ? `hint-${hintInfo.level}` : ''} ${selectedCardId === card.id ? 'card-selected' : ''}`}
               onClick={() => handlePlayCard(card)}
             >
               <div className="def-card-inner">
@@ -763,6 +797,27 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
                 <span>Ошибок: <b>{stats.errors}</b></span>
               </div>
             </div>
+
+            {matchReward && (
+              <div className="endgame-rewards">
+                <div className="reward-xp-row">
+                  <span className="reward-xp-badge">+{matchReward.earnedXp} EXP</span>
+                  {matchReward.leveledUp && (
+                    <span className="reward-lvl-badge">УРОВЕНЬ {matchReward.newLevel}!</span>
+                  )}
+                </div>
+                {matchReward.newlyUnlocked.length > 0 && (
+                  <div className="reward-ach-list">
+                    <div className="reward-ach-header">НОВЫЕ ДОСТИЖЕНИЯ:</div>
+                    <div className="reward-ach-chips">
+                      {matchReward.newlyUnlocked.map((ach) => (
+                        <span key={ach.id} className="reward-ach-chip">★ {ach.title}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="endgame-actions">
               <button className="endgame-btn primary" onClick={handleRestart}>

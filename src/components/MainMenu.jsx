@@ -1,10 +1,27 @@
-import { useState } from 'react';
-import { FaUserAlt, FaCog, FaExpand, FaLock } from 'react-icons/fa';
+import { useState, useRef } from 'react';
+import { FaUserAlt, FaCog, FaExpand, FaLock, FaTrophy, FaCamera, FaCheckCircle } from 'react-icons/fa';
+import {
+  ACHIEVEMENTS_DB,
+  loadProfile,
+  getLevelInfo,
+  updateProfileDetails,
+  compressAvatarFile
+} from '../utils/profileStorage';
 import './MainMenu.css';
 
 function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
-  const [activeModal, setActiveModal] = useState(null); // 'profile', 'settings', 'edit', 'rules', 'leaderboard' или null
+  const [activeModal, setActiveModal] = useState(null); // 'profile', 'settings', 'edit', 'rules', 'leaderboard', 'achievements'
   const [selectedMode, setSelectedMode] = useState(null);
+  const [inspectedModeId, setInspectedModeId] = useState(null);
+
+  // Локальный профиль игрока
+  const [profile, setProfile] = useState(() => loadProfile());
+  const [editNickname, setEditNickname] = useState(profile.nickname);
+  const [editSchool, setEditSchool] = useState(profile.school);
+  const [editAvatar, setEditAvatar] = useState(profile.avatar);
+  const fileInputRef = useRef(null);
+
+  const levelInfo = getLevelInfo(profile.xp);
 
   const gameModes = [
     {
@@ -29,6 +46,44 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
     }
   ];
 
+  const inspectedMode = gameModes.find((m) => m.id === inspectedModeId);
+
+  const openProfileModal = () => {
+    setProfile(loadProfile());
+    setActiveModal('profile');
+  };
+
+  const openEditModal = () => {
+    const fresh = loadProfile();
+    setProfile(fresh);
+    setEditNickname(fresh.nickname);
+    setEditSchool(fresh.school);
+    setEditAvatar(fresh.avatar);
+    setActiveModal('edit');
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressAvatarFile(file);
+      setEditAvatar(compressed);
+    } catch {
+      // Если файл не картинка — просто игнорируем
+    }
+    e.target.value = '';
+  };
+
+  const handleSaveProfile = () => {
+    const updated = updateProfileDetails({
+      nickname: editNickname,
+      school: editSchool,
+      avatar: editAvatar
+    });
+    setProfile(updated);
+    setActiveModal('profile');
+  };
+
   const handleCloseModal = (e) => {
     if (e.target.className === 'modal-overlay') {
       setActiveModal(null);
@@ -36,7 +91,7 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
   };
 
   return (
-    <div className="main-menu-layout">
+    <div className="main-menu-layout" onClick={() => setInspectedModeId(null)}>
       {/* ================= БОКОВЫЕ КИБЕР-ДЕКОРАЦИИ ================= */}
       <div className="cyber-side-decor left-decor">
         <div className="decor-line"></div>
@@ -51,7 +106,7 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
       </div>
 
       {/* Верхняя панель с иконками */}
-      <div className="top-nav">
+      <div className="top-nav" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           className="icon-btn"
@@ -61,10 +116,10 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
         >
           <FaExpand />
         </button>
-        <button className="icon-btn" onClick={() => setActiveModal('profile')}>
+        <button className="icon-btn" onClick={openProfileModal} title="Профиль">
           <FaUserAlt />
         </button>
-        <button className="icon-btn" onClick={() => setActiveModal('settings')}>
+        <button className="icon-btn" onClick={() => setActiveModal('settings')} title="Настройки">
           <FaCog />
         </button>
       </div>
@@ -86,8 +141,12 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
           {gameModes.map((mode, index) => (
             <div
               key={mode.id}
-              className={`mode-wrapper ${selectedMode === mode.id ? 'selected' : ''} ${mode.locked ? 'locked' : ''}`}
-              onClick={() => !mode.locked && setSelectedMode(mode.id)}
+              className={`mode-wrapper ${selectedMode === mode.id ? 'selected' : ''} ${inspectedModeId === mode.id ? 'inspected' : ''} ${mode.locked ? 'locked' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setInspectedModeId((prev) => (prev === mode.id ? null : mode.id));
+                if (!mode.locked) setSelectedMode(mode.id);
+              }}
             >
               <div className="cyber-tech-line"></div>
               <div className="cyber-tech-dots"></div>
@@ -100,7 +159,7 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
                 {mode.locked && <FaLock className="mode-lock-icon" />}
               </button>
 
-              {/* Подсказка при наведении работает даже для заблокированных режимов */}
+              {/* Подсказка при наведении (для ПК) */}
               <div className="mode-tooltip">
                 {mode.desc}
                 {mode.locked && (
@@ -113,8 +172,25 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
           ))}
         </div>
 
+        {/* Описание выбранного/нажатого режима (только для телефона) */}
+        {inspectedMode && (
+          <div
+            className={`mobile-mode-info ${inspectedMode.locked ? 'is-locked' : ''}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="mobile-mode-info-title">{inspectedMode.name}:</span>{' '}
+            <span>{inspectedMode.desc}</span>
+            {inspectedMode.locked && (
+              <span className="mobile-mode-info-lock"> • {inspectedMode.lockLabel}</span>
+            )}
+          </div>
+        )}
+
         {/* Кнопка старта */}
-        <div className={`launch-btn-wrapper ${selectedMode ? 'active' : 'disabled'}`}>
+        <div
+          className={`launch-btn-wrapper ${selectedMode ? 'active' : 'disabled'}`}
+          onClick={(e) => e.stopPropagation()}
+        >
           <div className="launch-tech-top">
             {selectedMode ? 'SEQ_01 // SYSTEM_READY' : 'STATUS // STANDBY'}
           </div>
@@ -135,7 +211,13 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
         </div>
 
         {/* Ссылка на правила */}
-        <div className="rules-link" onClick={() => setActiveModal('rules')}>
+        <div
+          className="rules-link"
+          onClick={(e) => {
+            e.stopPropagation();
+            setActiveModal('rules');
+          }}
+        >
           правила игры
         </div>
       </div>
@@ -147,34 +229,101 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
           {/* Окно Профиля */}
           {activeModal === 'profile' && (
             <>
-              <div className="cyber-modal profile-panel">
+              <div className="cyber-modal profile-panel" onClick={(e) => e.stopPropagation()}>
                 <div className="holo-accent top-left"></div>
                 <h2 className="modal-title blue-outline">ПРОФИЛЬ</h2>
-                <div className="avatar-placeholder"></div>
+
+                <div className="avatar-placeholder profile-avatar-box">
+                  {profile.avatar ? (
+                    <img src={profile.avatar} alt={profile.nickname} className="profile-avatar-img" />
+                  ) : (
+                    <FaUserAlt className="avatar-fallback-icon" />
+                  )}
+                </div>
+
                 <div className="user-details">
-                  <p>ПОЛЬЗОВАТЕЛЬ: <span className="highlight">Player_1</span></p>
-                  <p>ЗАВЕДЕНИЕ: <span className="highlight">Школа №123</span></p>
+                  <p>ПОЛЬЗОВАТЕЛЬ: <span className="highlight">{profile.nickname}</span></p>
+                  <p>ЗАВЕДЕНИЕ: <span className="highlight">{profile.school}</span></p>
                 </div>
+
+                <div className="profile-mini-stats">
+                  <div className="mini-stat-box">
+                    <span>ИГР</span>
+                    <b>{profile.gamesPlayed}</b>
+                  </div>
+                  <div className="mini-stat-box">
+                    <span>ПОБЕД</span>
+                    <b>{profile.wins}</b>
+                  </div>
+                  <div className="mini-stat-box">
+                    <span>РЕКОРД</span>
+                    <b>{profile.bestScore}</b>
+                  </div>
+                </div>
+
                 <div className="level-section">
-                  <p>УРОВЕНЬ ДОПУСКА: 3</p>
-                  <div className="level-bar-bg"><div className="level-bar-fill" style={{ width: '65%' }}></div></div>
-                  <p className="exp-text">650 / 1000 EXP</p>
+                  <p>УРОВЕНЬ ДОПУСКА: {levelInfo.level}</p>
+                  <div className="level-bar-bg">
+                    <div className="level-bar-fill" style={{ width: `${levelInfo.percent}%` }}></div>
+                  </div>
+                  <p className="exp-text">{levelInfo.currentLevelXp} / {levelInfo.nextLevelXp} EXP</p>
                 </div>
-                <button
-                  className="leaderboard-btn"
-                  onClick={() => setActiveModal('leaderboard')}
-                >
-                  ТАБЛИЦА ЛИДЕРОВ
-                </button>
+
+                <div className="profile-actions-group">
+                  <button
+                    className="achievements-btn"
+                    onClick={() => setActiveModal('achievements')}
+                  >
+                    <FaTrophy /> ДОСТИЖЕНИЯ ({profile.unlockedAchievements.length}/{ACHIEVEMENTS_DB.length})
+                  </button>
+                  <button
+                    className="leaderboard-btn"
+                    onClick={() => setActiveModal('leaderboard')}
+                  >
+                    ТАБЛИЦА ЛИДЕРОВ
+                  </button>
+                </div>
               </div>
 
               <div className="static-cyber-bar"></div>
             </>
           )}
 
+          {/* Окно Достижений */}
+          {activeModal === 'achievements' && (
+            <div className="cyber-modal center-modal achievements-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="holo-accent top-left"></div>
+              <div className="holo-accent bottom-right"></div>
+              <h2 className="modal-title blue-outline">
+                ДОСТИЖЕНИЯ ({profile.unlockedAchievements.length}/{ACHIEVEMENTS_DB.length})
+              </h2>
+
+              <div className="achievements-list">
+                {ACHIEVEMENTS_DB.map((ach) => {
+                  const unlocked = profile.unlockedAchievements.includes(ach.id);
+                  return (
+                    <div key={ach.id} className={`achievement-item ${unlocked ? 'unlocked' : 'locked'}`}>
+                      <div className="achievement-icon">
+                        {unlocked ? <FaCheckCircle /> : <FaLock />}
+                      </div>
+                      <div className="achievement-info">
+                        <div className="achievement-title">{ach.title}</div>
+                        <div className="achievement-desc">{ach.desc}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button className="save-btn achievements-back-btn" onClick={() => setActiveModal('profile')}>
+                ВЕРНУТЬСЯ В ПРОФИЛЬ
+              </button>
+            </div>
+          )}
+
           {/* Окно Таблицы лидеров (заглушка оффлайн) */}
           {activeModal === 'leaderboard' && (
-            <div className="cyber-modal center-modal offline-modal">
+            <div className="cyber-modal center-modal offline-modal" onClick={(e) => e.stopPropagation()}>
               <div className="holo-accent top-left"></div>
               <div className="holo-accent bottom-right"></div>
               <h2 className="modal-title blue-outline">ТАБЛИЦА ЛИДЕРОВ</h2>
@@ -197,7 +346,7 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
 
           {/* Окно Правил */}
           {activeModal === 'rules' && (
-            <div className="cyber-modal center-modal">
+            <div className="cyber-modal center-modal" onClick={(e) => e.stopPropagation()}>
               <div className="holo-accent top-left"></div>
               <div className="holo-accent bottom-right"></div>
               <h2 className="modal-title blue-outline">ПРАВИЛА</h2>
@@ -214,11 +363,11 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
 
           {/* Окно Настроек */}
           {activeModal === 'settings' && (
-            <div className="cyber-modal center-modal">
+            <div className="cyber-modal center-modal" onClick={(e) => e.stopPropagation()}>
               <div className="holo-accent top-left"></div>
               <div className="holo-accent bottom-right"></div>
               <h2 className="modal-title blue-outline">НАСТРОЙКИ</h2>
-              <button className="edit-profile-btn" onClick={() => setActiveModal('edit')}>
+              <button className="edit-profile-btn" onClick={openEditModal}>
                 РЕДАКТИРОВАТЬ ПРОФИЛЬ
               </button>
               <div className="settings-sliders">
@@ -233,15 +382,60 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
           {/* Окно Редактирования */}
           {activeModal === 'edit' && (
             <>
-              <div className="cyber-modal center-modal">
+              <div className="cyber-modal center-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="holo-accent top-left"></div>
                 <div className="holo-accent bottom-right"></div>
                 <h2 className="modal-title blue-outline">РЕДАКТИРОВАТЬ</h2>
                 <div className="edit-form">
-                  <div className="avatar-placeholder small">СМЕНИТЬ ФОТО</div>
-                  <input type="text" placeholder="Новый никнейм" className="cyber-input" />
-                  <input type="text" placeholder="Новое заведение" className="cyber-input" />
-                  <button className="save-btn" onClick={() => setActiveModal('profile')}>
+                  <div className="avatar-edit-row">
+                    <div
+                      className="avatar-placeholder small avatar-upload-trigger"
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Нажмите, чтобы загрузить фото"
+                    >
+                      {editAvatar ? (
+                        <img src={editAvatar} alt="Аватар" className="profile-avatar-img" />
+                      ) : (
+                        <span className="avatar-upload-hint">
+                          <FaCamera /> ФОТО
+                        </span>
+                      )}
+                    </div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
+                      style={{ display: 'none' }}
+                    />
+                    {editAvatar && (
+                      <button
+                        type="button"
+                        className="remove-avatar-btn"
+                        onClick={() => setEditAvatar(null)}
+                      >
+                        УДАЛИТЬ ФОТО
+                      </button>
+                    )}
+                  </div>
+
+                  <input
+                    type="text"
+                    placeholder="Новый никнейм"
+                    className="cyber-input"
+                    value={editNickname}
+                    onChange={(e) => setEditNickname(e.target.value)}
+                    maxLength={24}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Учебное заведение"
+                    className="cyber-input"
+                    value={editSchool}
+                    onChange={(e) => setEditSchool(e.target.value)}
+                    maxLength={40}
+                  />
+                  <button className="save-btn" onClick={handleSaveProfile}>
                     СОХРАНИТЬ ИЗМЕНЕНИЯ
                   </button>
                 </div>
