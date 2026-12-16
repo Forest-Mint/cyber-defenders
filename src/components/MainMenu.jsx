@@ -5,7 +5,8 @@ import {
   loadProfile,
   getLevelInfo,
   updateProfileDetails,
-  compressAvatarFile
+  compressAvatarFile,
+  resetProgress
 } from '../utils/profileStorage';
 import './MainMenu.css';
 
@@ -20,6 +21,16 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
   const [editSchool, setEditSchool] = useState(profile.school);
   const [editAvatar, setEditAvatar] = useState(profile.avatar);
   const fileInputRef = useRef(null);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetMessage, setResetMessage] = useState(false);
+
+  const handleConfirmReset = () => {
+    const updated = resetProgress();
+    setProfile(updated);
+    setConfirmReset(false);
+    setResetMessage(true);
+    setTimeout(() => setResetMessage(false), 2500);
+  };
 
   const levelInfo = getLevelInfo(profile.xp);
 
@@ -85,13 +96,14 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
   };
 
   const handleCloseModal = (e) => {
-    if (e.target.className === 'modal-overlay') {
+    if (e.target.classList.contains('modal-overlay')) {
       setActiveModal(null);
+      setConfirmReset(false);
     }
   };
 
   return (
-    <div className="main-menu-layout" onClick={() => setInspectedModeId(null)}>
+    <div className={`main-menu-layout ${activeModal ? 'modal-open' : ''}`} onClick={() => setInspectedModeId(null)}>
       {/* ================= БОКОВЫЕ КИБЕР-ДЕКОРАЦИИ ================= */}
       <div className="cyber-side-decor left-decor">
         <div className="decor-line"></div>
@@ -224,7 +236,7 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
 
       {/* ================= МОДАЛЬНЫЕ ОКНА ================= */}
       {activeModal && (
-        <div className="modal-overlay" onClick={handleCloseModal}>
+        <div className={`modal-overlay ${activeModal === 'edit' ? 'edit-overlay' : ''}`} onClick={handleCloseModal}>
 
           {/* Окно Профиля */}
           {activeModal === 'profile' && (
@@ -376,13 +388,39 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
                 <label>ГРОМКОСТЬ МУЗЫКИ</label>
                 <input type="range" min="0" max="100" defaultValue="50" className="cyber-slider" />
               </div>
+
+              <div className="reset-progress-section">
+                {resetMessage ? (
+                  <div className="reset-done-msg">ПРОГРЕСС И ДОСТИЖЕНИЯ СБРОШЕНЫ</div>
+                ) : !confirmReset ? (
+                  <button
+                    type="button"
+                    className="reset-progress-btn"
+                    onClick={() => setConfirmReset(true)}
+                  >
+                    СБРОСИТЬ ПРОГРЕСС
+                  </button>
+                ) : (
+                  <div className="reset-confirm-box">
+                    <span className="reset-confirm-text">Обнулить уровень и все достижения?</span>
+                    <div className="reset-confirm-actions">
+                      <button type="button" className="reset-confirm-yes" onClick={handleConfirmReset}>
+                        ДА, СБРОСИТЬ
+                      </button>
+                      <button type="button" className="reset-confirm-no" onClick={() => setConfirmReset(false)}>
+                        ОТМЕНА
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
           {/* Окно Редактирования */}
           {activeModal === 'edit' && (
             <>
-              <div className="cyber-modal center-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="cyber-modal center-modal edit-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="holo-accent top-left"></div>
                 <div className="holo-accent bottom-right"></div>
                 <h2 className="modal-title blue-outline">РЕДАКТИРОВАТЬ</h2>

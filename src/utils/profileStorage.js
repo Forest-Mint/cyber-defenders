@@ -191,3 +191,16 @@ export function compressAvatarFile(file) {
     reader.readAsDataURL(file);
   });
 }
+
+export function resetProgress() {
+  const current = loadProfile();
+  const updated = {
+    ...current,
+    xp: 0,
+    gamesPlayed: 0,
+    wins: 0,
+    bestScore: 0,
+    unlockedAchievements: []
+  };
+  return saveProfile(updated);
+}
