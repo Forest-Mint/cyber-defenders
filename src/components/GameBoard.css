@@ -1297,18 +1297,20 @@
 
   .threat-container {
     width: 168px;
-    height: auto;
+    height: 196px;
   }
 
   .scanner-line {
-    width: 150px;
+    width: 160px;
     margin-bottom: 10px;
   }
 
   .scan-text {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     letter-spacing: 2px;
-    margin-right: -2px;
+    margin: 0 -2px 0 0;
+    white-space: nowrap;
+    text-align: center;
   }
 
   .cyber-triangle-wrapper {
@@ -1325,7 +1327,7 @@
 
   .threat-card,
   .threat-overlay {
-    min-height: 235px;
+    min-height: 196px;
   }
 
   .threat-card::before,
@@ -1337,34 +1339,34 @@
   .threat-card::after { bottom: 6px; right: 6px; }
 
   .threat-overlay {
-    padding: 12px 13px;
+    padding: 9px 11px;
   }
 
   .threat-header {
     font-size: 0.48rem;
     letter-spacing: 2px;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   .threat-title {
-    font-size: 0.85rem;
-    margin-bottom: 5px;
+    font-size: 0.82rem;
+    margin-bottom: 4px;
     letter-spacing: 1px;
   }
 
   .threat-card-image {
-    height: 92px;
-    margin: 4px 0 7px 0;
+    height: 74px;
+    margin: 3px 0 6px 0;
   }
 
   .threat-desc {
-    font-size: 0.56rem;
-    line-height: 1.25;
-    margin-bottom: 8px;
+    font-size: 0.55rem;
+    line-height: 1.22;
+    margin-bottom: 5px;
   }
 
   .threat-footer {
-    font-size: 0.58rem;
+    font-size: 0.56rem;
     padding-top: 2px;
   }
 
@@ -1613,5 +1615,323 @@
   .reward-ach-chip {
     font-size: 0.64rem;
     padding: 2px 6px;
+  }
+}
+
+/* ================= КНОПКИ ИНСТРУКТАЖА И ВЫХОДА В HUD ================= */
+.hud-top-right {
+  gap: 8px;
+}
+
+.hud-utility-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-util-btn {
+  background: rgba(5, 8, 16, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  color: #00e5ff;
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  transition: 0.2s ease;
+}
+
+.hud-util-btn:hover {
+  background: rgba(0, 229, 255, 0.18);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+}
+
+.hud-util-btn.exit {
+  border-color: rgba(227, 66, 52, 0.65);
+  color: #ff6b6b;
+}
+
+.hud-util-btn.exit:hover {
+  background: rgba(227, 66, 52, 0.25);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(227, 66, 52, 0.5);
+}
+
+/* ================= ОКНО ВВОДНОГО ИНСТРУКТАЖА (КАТ-СЦЕНА) ================= */
+.tutorial-modal,
+.exit-confirm-modal {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 26px 30px;
+  box-sizing: border-box;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 229, 255, 0.03) 2px, rgba(0, 229, 255, 0.03) 4px),
+    linear-gradient(135deg, rgba(10, 12, 26, 0.96) 0%, rgba(26, 8, 44, 0.94) 100%);
+  border-top: 2px solid #00e5ff;
+  border-bottom: 2px solid #b500ff;
+  box-shadow: 0 0 45px rgba(0, 229, 255, 0.25), inset 0 0 30px rgba(0, 229, 255, 0.06);
+  clip-path: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px);
+}
+
+.exit-confirm-modal {
+  max-width: 440px;
+  text-align: center;
+}
+
+.exit-confirm-title {
+  margin: 0 0 12px 0;
+  font-family: 'Archangelsk', Impact, sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(227, 66, 52, 0.6);
+}
+
+.exit-confirm-text {
+  margin: 0 0 22px 0;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  color: #cfd8dc;
+  line-height: 1.45;
+}
+
+.endgame-btn.danger {
+  background: rgba(227, 66, 52, 0.2);
+  border-color: #e34234;
+  color: #ff8a80;
+}
+
+.endgame-btn.danger:hover {
+  background: #e34234;
+  color: #fff;
+  box-shadow: 0 0 20px rgba(227, 66, 52, 0.65);
+}
+
+.tutorial-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.tutorial-code {
+  font-family: 'Courier New', monospace;
+  font-size: 0.74rem;
+  letter-spacing: 2px;
+  color: #00e5ff;
+}
+
+.tutorial-skip-btn {
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  color: #9aa5b1;
+  font-family: 'Courier New', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  padding: 3px 9px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.tutorial-skip-btn:hover {
+  border-color: #00e5ff;
+  color: #fff;
+}
+
+.tutorial-title {
+  margin: 0 0 10px 0;
+  font-family: 'Archangelsk', Impact, sans-serif;
+  font-size: 1.85rem;
+  letter-spacing: 3px;
+  color: #00e5ff;
+  text-shadow: 2px 2px 0 #b500ff;
+}
+
+.tutorial-text {
+  margin: 0 0 14px 0;
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #dce4ec;
+}
+
+.tutorial-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tutorial-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+}
+
+.tutorial-badge {
+  font-family: 'Courier New', monospace;
+  font-size: 0.74rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid #00e5ff;
+  color: #00e5ff;
+  background: rgba(0, 229, 255, 0.1);
+}
+
+.tutorial-badge.ideal,
+.tutorial-badge.time {
+  border-color: #00ff88;
+  color: #00ff88;
+  background: rgba(0, 255, 136, 0.1);
+}
+
+.tutorial-badge.partial,
+.tutorial-badge.data {
+  border-color: #ffcc00;
+  color: #ffcc00;
+  background: rgba(255, 204, 0, 0.1);
+}
+
+.tutorial-badge.money {
+  border-color: #ff3b7f;
+  color: #ff3b7f;
+  background: rgba(255, 59, 127, 0.12);
+}
+
+.tutorial-badge.error {
+  border-color: #e34234;
+  color: #ff6b6b;
+  background: rgba(227, 66, 52, 0.14);
+}
+
+.tutorial-item-desc {
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+  color: #cfd8dc;
+  line-height: 1.3;
+}
+
+.tutorial-note {
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  background: rgba(255, 204, 0, 0.08);
+  border-left: 3px solid #ffcc00;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  color: #ffe082;
+  line-height: 1.35;
+}
+
+.tutorial-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.tutorial-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.tutorial-dot {
+  width: 22px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.tutorial-dot.active {
+  background: #00e5ff;
+  box-shadow: 0 0 10px #00e5ff;
+}
+
+.tutorial-nav-btns {
+  display: flex;
+  gap: 10px;
+}
+
+@media screen and (max-height: 500px) and (orientation: landscape) {
+  .hud-top-right {
+    gap: 3px;
+  }
+
+  .hud-utility-btns {
+    gap: 5px;
+  }
+
+  .hud-util-btn {
+    font-size: 0.52rem;
+    padding: 2px 6px;
+  }
+
+  .tutorial-modal {
+    max-width: 540px;
+    padding: 14px 20px;
+  }
+
+  .exit-confirm-modal {
+    max-width: 380px;
+    padding: 16px 20px;
+  }
+
+  .tutorial-top-row {
+    margin-bottom: 4px;
+  }
+
+  .tutorial-code,
+  .tutorial-skip-btn {
+    font-size: 0.6rem;
+  }
+
+  .tutorial-title,
+  .exit-confirm-title {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+  }
+
+  .tutorial-text,
+  .exit-confirm-text {
+    font-size: 0.74rem;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .tutorial-items {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .tutorial-item-row {
+    padding: 5px 8px;
+    gap: 8px;
+  }
+
+  .tutorial-badge {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+  }
+
+  .tutorial-item-desc,
+  .tutorial-note {
+    font-size: 0.68rem;
+  }
+
+  .tutorial-note {
+    padding: 5px 8px;
+    margin-bottom: 8px;
   }
 }

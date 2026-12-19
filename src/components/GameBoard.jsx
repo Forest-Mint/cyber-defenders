@@ -7,6 +7,49 @@ const TOTAL_ROUNDS = 6;
 const MAX_HEALTH = 10;
 const ROUND_TIME = 60;
 const RESOURCE_LABELS = { time: 'TME', money: 'MNY', data: 'DAT' };
+const TUTORIAL_SEEN_KEY = 'cyberdefenders_tutorial_seen_v1';
+
+const TUTORIAL_STEPS = [
+  {
+    code: 'BRIEFING 01 // ЗАДАЧА МИССИИ',
+    title: 'ДОБРО ПОЖАЛОВАТЬ В СИСТЕМУ',
+    text: 'Впереди 6 волн кибератак. Ваша цель — удержать здоровье системы (SYS.HEALTH) выше нуля и набрать максимум очков.',
+    items: [
+      { badge: 'ИДЕАЛЬНАЯ КАРТА', badgeClass: 'ideal', desc: '+100 очков и +1 случайный ресурс.' },
+      { badge: 'ЧАСТИЧНАЯ ЗАЩИТА', badgeClass: 'partial', desc: '+50 очков — угроза смягчена без потерь.' },
+      { badge: 'ОШИБКА / ТАЙМЕР', badgeClass: 'error', desc: '-1 HP к здоровью системы.' }
+    ]
+  },
+  {
+    code: 'BRIEFING 02 // РЕСУРСЫ В HUD',
+    title: 'ЧТО ТАКОЕ TME, MNY И DAT',
+    text: 'Под полосой здоровья расположены ваши ресурсы. На них можно нажимать прямо во время хода — каждый даёт свой бонус:',
+    items: [
+      { badge: 'TME • ВРЕМЯ', badgeClass: 'time', desc: 'Добавляет +20 секунд к таймеру текущего раунда.' },
+      { badge: 'MNY • ДЕНЬГИ', badgeClass: 'money', desc: 'Экстренный ремонт: +1 HP без пропуска хода.' },
+      { badge: 'DAT • ДАННЫЕ', badgeClass: 'data', desc: 'Дешифровка: подсвечивает подходящую карту в руке.' }
+    ],
+    note: 'Ресурсы пополняются за идеальную защиту, «Задачу» и ремонт. В конце победы каждый оставшийся ресурс даёт +20 очков.'
+  },
+  {
+    code: 'BRIEFING 03 // ПАНЕЛЬ ДЕЙСТВИЙ',
+    title: 'ЕСЛИ НЕТ НУЖНОЙ КАРТЫ',
+    text: 'Когда в руке не оказалось подходящей защиты, используйте тактические инструменты по краям стола:',
+    items: [
+      { badge: 'ЗАДАЧА (?)', badgeClass: 'ideal', desc: 'Спасательный круг: верный ответ даёт +150 очков и +1 DAT.' },
+      { badge: 'СБРОС РЕСУРСА', badgeClass: 'info', desc: 'Тратит 1 ресурс и выдаёт 4 новые карты защиты.' },
+      { badge: 'ПАС / РЕМОНТ', badgeClass: 'info', desc: 'Пропуск раунда: восстанавливает +1 HP и +1 ресурс.' },
+      { badge: 'НАВЫК РОЛИ', badgeClass: 'data', desc: 'Уникальная способность персонажа (1 раз за партию).' }
+    ]
+  },
+  {
+    code: 'BRIEFING 04 // ГОТОВНОСТЬ',
+    title: 'УПРАВЛЕНИЕ И ЗАПУСК',
+    text: 'На компьютере карта разыгрывается одним кликом. На телефоне: первый тап поднимает карту, чтобы спокойно прочитать текст, второй тап — разыгрывает её.',
+    items: [],
+    note: 'Этот инструктаж всегда можно открыть повторно кнопкой «? ИНСТРУКТАЖ» в правом верхнем углу экрана.'
+  }
+];
 
 export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const roleKey = playerRole.toLowerCase();
@@ -40,6 +83,17 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const [skillUsed, setSkillUsed] = useState(false);
   const [doubleQuizActive, setDoubleQuizActive] = useState(false);
 
+  // Вводный инструктаж и подтверждение выхода в меню
+  const [showTutorial, setShowTutorial] = useState(() => {
+    try {
+      return !localStorage.getItem(TUTORIAL_SEEN_KEY);
+    } catch {
+      return true;
+    }
+  });
+  const [tutorialStep, setTutorialStep] = useState(0);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+
   // Статистика, финал и награда за партию (XP + достижения)
   const [stats, setStats] = useState({ ideal: 0, partial: 0, quiz: 0, errors: 0 });
   const [gameOver, setGameOver] = useState(null); // null | 'victory' | 'defeat'
@@ -47,7 +101,13 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const rewardRecordedRef = useRef(false);
 
   const currentThreat = threatQueue[round - 1] || THREATS_DB[0];
-  const isActionLocked = threatStatus !== 'revealed' || Boolean(activeQuiz) || Boolean(feedback) || Boolean(gameOver);
+  const isActionLocked =
+    threatStatus !== 'revealed' ||
+    Boolean(activeQuiz) ||
+    Boolean(feedback) ||
+    Boolean(gameOver) ||
+    showTutorial ||
+    showExitConfirm;
   const isMobileTwoTap = () => window.matchMedia('(hover: none), (max-height: 500px)').matches;
 
   const healthPercent = (health / MAX_HEALTH) * 100;
@@ -56,6 +116,22 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   const resourcesBonus = gameOver === 'victory' ? totalResources * 20 : 0;
   const totalScore = score + healthBonus + resourcesBonus;
   const lastDiscarded = discardPile[discardPile.length - 1];
+
+  const handleCloseTutorial = () => {
+    try {
+      localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
+    } catch {
+      // Игнорируем ограничения приватного режима
+    }
+    setShowTutorial(false);
+    setTutorialStep(0);
+  };
+
+  const handleOpenTutorial = () => {
+    setSelectedCardId(null);
+    setTutorialStep(0);
+    setShowTutorial(true);
+  };
 
   // Сохраняем результат партии, начисляем XP и открываем достижения (ровно 1 раз за игру)
   useEffect(() => {
@@ -119,9 +195,10 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     }, 2000);
   }, [advanceRound]);
 
-  // Анимация появления угрозы в начале каждого раунда
+  // Анимация появления угрозы в начале каждого раунда (ждёт закрытия вводного инструктажа)
   useEffect(() => {
-    if (gameOver) return;
+    if (gameOver || showTutorial) return;
+    if (threatStatus === 'revealed') return;
     setThreatStatus('scan');
     const scanTimer = setTimeout(() => setThreatStatus('warning'), 1200);
     const revealTimer = setTimeout(() => setThreatStatus('revealed'), 2600);
@@ -129,9 +206,9 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
       clearTimeout(scanTimer);
       clearTimeout(revealTimer);
     };
-  }, [round, gameOver]);
+  }, [round, gameOver, showTutorial]);
 
-  // Таймер раунда
+  // Таймер раунда (автоматически ставится на паузу при открытии инструктажа или окна выхода)
   useEffect(() => {
     if (isActionLocked) return;
 
@@ -490,6 +567,8 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     setResources(getInitialResources());
   };
 
+  const activeTutorial = TUTORIAL_STEPS[tutorialStep];
+
   return (
     <div className="game-board-layout">
       {/* ================= 1. ВЕРХНИЙ БЛОК (HUD) ================= */}
@@ -573,6 +652,30 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
         </div>
 
         <div className="hud-top-right">
+          <div className="hud-utility-btns" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="hud-util-btn"
+              onClick={handleOpenTutorial}
+              title="Открыть инструктаж (пауза)"
+            >
+              ? ИНСТРУКТАЖ
+            </button>
+            {onBack && (
+              <button
+                type="button"
+                className="hud-util-btn exit"
+                onClick={() => {
+                  setSelectedCardId(null);
+                  setShowExitConfirm(true);
+                }}
+                title="Выйти в главное меню"
+              >
+                ✕ ВЫХОД
+              </button>
+            )}
+          </div>
+
           <div className="cyber-timer-wrapper">
             <div className="timer-header">
               <span className="timer-label">SYS.TIMER //</span>
@@ -720,6 +823,122 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
         <div className={`cyber-feedback-toast ${feedback.type}`}>
           <div className="feedback-title">{feedback.title}</div>
           <div className="feedback-text">{feedback.text}</div>
+        </div>
+      )}
+
+      {/* ================= ВВОДНЫЙ ИНСТРУКТАЖ (КАТ-СЦЕНА) ================= */}
+      {showTutorial && activeTutorial && (
+        <div className="game-modal-overlay">
+          <div className="tutorial-modal">
+            <div className="modal-holo-accent top-left"></div>
+            <div className="modal-holo-accent bottom-right"></div>
+
+            <div className="tutorial-top-row">
+              <span className="tutorial-code">{activeTutorial.code}</span>
+              <button
+                type="button"
+                className="tutorial-skip-btn"
+                onClick={handleCloseTutorial}
+              >
+                ПРОПУСТИТЬ ✕
+              </button>
+            </div>
+
+            <h2 className="tutorial-title">{activeTutorial.title}</h2>
+            <p className="tutorial-text">{activeTutorial.text}</p>
+
+            {activeTutorial.items.length > 0 && (
+              <div className="tutorial-items">
+                {activeTutorial.items.map((item, idx) => (
+                  <div key={idx} className="tutorial-item-row">
+                    <span className={`tutorial-badge ${item.badgeClass}`}>{item.badge}</span>
+                    <span className="tutorial-item-desc">{item.desc}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeTutorial.note && (
+              <div className="tutorial-note">{activeTutorial.note}</div>
+            )}
+
+            <div className="tutorial-footer">
+              <div className="tutorial-dots">
+                {TUTORIAL_STEPS.map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`tutorial-dot ${idx === tutorialStep ? 'active' : ''}`}
+                    onClick={() => setTutorialStep(idx)}
+                  ></span>
+                ))}
+              </div>
+
+              <div className="tutorial-nav-btns">
+                {tutorialStep > 0 && (
+                  <button
+                    type="button"
+                    className="endgame-btn"
+                    onClick={() => setTutorialStep((s) => s - 1)}
+                  >
+                    НАЗАД
+                  </button>
+                )}
+                {tutorialStep < TUTORIAL_STEPS.length - 1 ? (
+                  <button
+                    type="button"
+                    className="endgame-btn primary"
+                    onClick={() => setTutorialStep((s) => s + 1)}
+                  >
+                    ДАЛЕЕ →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="endgame-btn primary"
+                    onClick={handleCloseTutorial}
+                  >
+                    [ В БОЙ ]
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= ПОДТВЕРЖДЕНИЕ ВЫХОДА ИЗ ИГРЫ ================= */}
+      {showExitConfirm && (
+        <div className="game-modal-overlay" onClick={() => setShowExitConfirm(false)}>
+          <div className="exit-confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-holo-accent top-left"></div>
+            <div className="modal-holo-accent bottom-right"></div>
+
+            <div className="endgame-badge">SYS.PAUSE // ВЫХОД</div>
+            <h2 className="exit-confirm-title">ПРЕРВАТЬ МИССИЮ?</h2>
+            <p className="exit-confirm-text">
+              Прогресс текущей партии, очки и опыт за этот матч не сохранятся.
+            </p>
+
+            <div className="endgame-actions">
+              <button
+                type="button"
+                className="endgame-btn primary"
+                onClick={() => setShowExitConfirm(false)}
+              >
+                ПРОДОЛЖИТЬ
+              </button>
+              <button
+                type="button"
+                className="endgame-btn danger"
+                onClick={() => {
+                  setShowExitConfirm(false);
+                  if (onBack) onBack();
+                }}
+              >
+                В МЕНЮ
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
