@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { THREATS_DB, DEFENSE_DB, QUESTIONS_DB, ROLE_RESOURCES, shuffleArray } from '../data/gameData';
 import { recordGameResult } from '../utils/profileStorage';
 import './GameBoard.css';
-
+import { soundManager } from '../utils/soundManager';
+  
 const TOTAL_ROUNDS = 6;
 const MAX_HEALTH = 10;
 const ROUND_TIME = 60;
@@ -134,6 +135,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
   };
 
   // Сохраняем результат партии, начисляем XP и открываем достижения (ровно 1 раз за игру)
+  // Сохраняем результат партии, начисляем XP и открываем достижения (ровно 1 раз за игру)
   useEffect(() => {
     if (!gameOver || rewardRecordedRef.current) return;
     rewardRecordedRef.current = true;
@@ -146,6 +148,15 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
       stats
     });
     setMatchReward(reward);
+
+    soundManager.stopMusic();
+    soundManager.playSfx(gameOver === 'victory' ? 'victory' : 'defeat');
+
+    if (reward.leveledUp || reward.newlyUnlocked.length > 0) {
+      setTimeout(() => {
+        soundManager.playSfx('levelUp');
+      }, 1100);
+    }
   }, [gameOver, totalScore, health, totalResources, stats]);
 
   // Начисление +1 ресурса ('random' | 'lowest' | 'time' | 'money' | 'data')
@@ -200,7 +211,10 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     if (gameOver || showTutorial) return;
     if (threatStatus === 'revealed') return;
     setThreatStatus('scan');
-    const scanTimer = setTimeout(() => setThreatStatus('warning'), 1200);
+    const scanTimer = setTimeout(() => {
+      setThreatStatus('warning');
+      soundManager.playSfx('warning');
+    }, 1200);
     const revealTimer = setTimeout(() => setThreatStatus('revealed'), 2600);
     return () => {
       clearTimeout(scanTimer);
@@ -252,6 +266,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     if (isActionLocked) return;
 
     if (isMobileTwoTap() && selectedCardId !== card.id) {
+      soundManager.playSfx('click');
       setSelectedCardId(card.id);
       return;
     }
@@ -261,6 +276,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
     replaceCardInHand(card);
 
     if (card.id === currentThreat.ideal) {
+      soundManager.playSfx('ideal');
       const gained = grantResource('random');
       setScore((s) => s + 100);
       setStats((s) => ({ ...s, ideal: s.ideal + 1 }));
@@ -274,6 +290,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
         true
       );
     } else if (card.id === currentThreat.partial) {
+      soundManager.playSfx('partial');
       setScore((s) => s + 50);
       setStats((s) => ({ ...s, partial: s.partial + 1 }));
       showFeedbackAndContinue(
@@ -282,6 +299,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
         true
       );
     } else {
+      soundManager.playSfx('error');
       const nextHealth = Math.max(0, health - 1);
       setHealth(nextHealth);
       setStats((s) => ({ ...s, errors: s.errors + 1 }));
@@ -299,6 +317,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
 
   // 2. СПАСАТЕЛЬНЫЙ КРУГ («ЗАДАЧА»)
   const handleOpenQuiz = () => {
+    soundManager.playSfx('click');
     if (isActionLocked) return;
     setSelectedCardId(null);
     let available = QUESTIONS_DB.filter((q) => !usedQuestionIds.includes(q.id));
@@ -324,6 +343,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
       setQuizAnswerIdx(null);
 
       if (isCorrect) {
+        soundManager.playSfx('ideal');
         const gained = grantResource('data');
         setDoubleQuizActive(false);
         setScore((s) => s + reward);
@@ -338,6 +358,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
           true
         );
       } else {
+        soundManager.playSfx('error');
         const nextHealth = Math.max(0, health - 1);
         setHealth(nextHealth);
         setStats((s) => ({ ...s, errors: s.errors + 1 }));
@@ -356,6 +377,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
 
   // 3. КЛИКАБЕЛЬНЫЕ БОНУСЫ РЕСУРСОВ (TME / MNY / DAT)
   const handleUseResource = (type) => {
+    soundManager.playSfx('select');
     if (isActionLocked || resources[type] < 1) return;
     setSelectedCardId(null);
 
@@ -423,6 +445,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
 
   // 4. СБРОС РЕСУРСА
   const handleResetHand = () => {
+    soundManager.playSfx('select');
     if (isActionLocked) return;
     setSelectedCardId(null);
 
@@ -456,6 +479,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
 
   // 5. ПАС / РЕМОНТ
   const handlePassRepair = () => {
+    soundManager.playSfx('select');
     if (isActionLocked) return;
     setSelectedCardId(null);
     const nextHealth = Math.min(MAX_HEALTH, health + 1);
@@ -474,6 +498,7 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
 
   // 6. УНИКАЛЬНЫЙ НАВЫК ПЕРСОНАЖА
   const handleUseSkill = () => {
+    soundManager.playSfx('skill');
     if (isActionLocked || skillUsed) return;
     setSelectedCardId(null);
     setSkillUsed(true);
@@ -545,6 +570,8 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
 
   // Рестарт партии
   const handleRestart = () => {
+    soundManager.stopAllSfx();
+    soundManager.startMusic();
     rewardRecordedRef.current = false;
     setMatchReward(null);
     setHealth(MAX_HEALTH);
@@ -1043,7 +1070,14 @@ export default function GameBoard({ playerRole = 'PROGRAMMER', onBack }) {
                 [ ИГРАТЬ СНОВА ]
               </button>
               {onBack && (
-                <button className="endgame-btn" onClick={onBack}>
+                <button
+                  className="endgame-btn"
+                  onClick={() => {
+                    soundManager.stopAllSfx();
+                    soundManager.startMusic();
+                    onBack();
+                  }}
+                >
                   В ГЛАВНОЕ МЕНЮ
                 </button>
               )}

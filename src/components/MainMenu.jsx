@@ -9,7 +9,7 @@ import {
   resetProgress
 } from '../utils/profileStorage';
 import './MainMenu.css';
-
+import { soundManager } from '../utils/soundManager';
 function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
   const [activeModal, setActiveModal] = useState(null); // 'profile', 'settings', 'edit', 'rules', 'leaderboard', 'achievements'
   const [selectedMode, setSelectedMode] = useState(null);
@@ -23,7 +23,21 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
   const fileInputRef = useRef(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetMessage, setResetMessage] = useState(false);
+  const [sfxVolume, setSfxVolume] = useState(() => soundManager.getSettings().sfxVolume);
+  const [musicVolume, setMusicVolume] = useState(() => soundManager.getSettings().musicVolume);
 
+  const handleSfxChange = (e) => {
+    const val = Number(e.target.value);
+    setSfxVolume(val);
+    soundManager.setSfxVolume(val);
+  };
+
+  const handleMusicChange = (e) => {
+    const val = Number(e.target.value);
+    setMusicVolume(val);
+    soundManager.setMusicVolume(val);
+  };
+  
   const handleConfirmReset = () => {
     const updated = resetProgress();
     setProfile(updated);
@@ -383,10 +397,25 @@ function MainMenu({ onGoToRoleSelect, onToggleFullscreen }) {
                 РЕДАКТИРОВАТЬ ПРОФИЛЬ
               </button>
               <div className="settings-sliders">
-                <label>ГРОМКОСТЬ ЗВУКОВ</label>
-                <input type="range" min="0" max="100" defaultValue="70" className="cyber-slider" />
-                <label>ГРОМКОСТЬ МУЗЫКИ</label>
-                <input type="range" min="0" max="100" defaultValue="50" className="cyber-slider" />
+                <label>ГРОМКОСТЬ ЗВУКОВ: {sfxVolume}%</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={sfxVolume}
+                  onChange={handleSfxChange}
+                  onPointerUp={() => soundManager.playSfx('click')}
+                  className="cyber-slider"
+                />
+                <label>ГРОМКОСТЬ МУЗЫКИ: {musicVolume}%</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={musicVolume}
+                  onChange={handleMusicChange}
+                  className="cyber-slider"
+                />
               </div>
 
               <div className="reset-progress-section">

@@ -1283,7 +1283,8 @@
   }
 
   .discard-pile {
-    gap: 6px;
+    align-self: flex-start;
+    margin-top: 4px;
   }
 
   .discard-bg {
@@ -1296,8 +1297,8 @@
   }
 
   .threat-container {
-    width: 168px;
-    height: 196px;
+    width: 172px;
+    height: 230px;
   }
 
   .scanner-line {
@@ -1314,8 +1315,8 @@
   }
 
   .cyber-triangle-wrapper {
-    width: 72px;
-    height: 72px;
+    width: 76px;
+    height: 76px;
     margin-bottom: 8px;
   }
 
@@ -1327,7 +1328,7 @@
 
   .threat-card,
   .threat-overlay {
-    min-height: 196px;
+    min-height: 230px;
   }
 
   .threat-card::before,
@@ -1339,35 +1340,35 @@
   .threat-card::after { bottom: 6px; right: 6px; }
 
   .threat-overlay {
-    padding: 9px 11px;
+    padding: 10px 12px;
   }
 
   .threat-header {
-    font-size: 0.48rem;
+    font-size: 0.5rem;
     letter-spacing: 2px;
     margin-bottom: 2px;
   }
 
   .threat-title {
-    font-size: 0.82rem;
-    margin-bottom: 4px;
+    font-size: 0.86rem;
+    margin-bottom: 5px;
     letter-spacing: 1px;
   }
 
   .threat-card-image {
-    height: 74px;
-    margin: 3px 0 6px 0;
+    height: 96px;
+    margin: 5px 0 8px 0;
   }
 
   .threat-desc {
-    font-size: 0.55rem;
-    line-height: 1.22;
-    margin-bottom: 5px;
+    font-size: 0.58rem;
+    line-height: 1.28;
+    margin-bottom: 6px;
   }
 
   .threat-footer {
-    font-size: 0.56rem;
-    padding-top: 2px;
+    font-size: 0.6rem;
+    padding-top: 3px;
   }
 
   .threat-power {
